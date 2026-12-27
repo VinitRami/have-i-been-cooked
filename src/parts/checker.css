@@ -66,6 +66,7 @@
 .steps{margin:16px 0 0;padding-left:1.25em;display:grid;gap:8px;font-size:17px;max-width:44em}
 .warnbox{padding:20px 22px;border-radius:16px;background:var(--cooksoft);font-size:17px}
 .warnbox b{font-size:22px;font-stretch:86%;display:block;margin-bottom:6px}
+.warnbox p{max-width:46em}.warnbox .btn{margin-top:16px}
 
 /* where to find a cookie: always there, under the box and its answer */
 .guide{margin-top:clamp(36px,4.4vw,60px)}

@@ -122,7 +122,7 @@
 | Test | Result |
 | :--- | :--- |
 | The same made-up cookies in real Chrome and in the checker | 4,985 compared, **0 different answers** |
-| Security checks on the built website | 359 of 359 |
+| Security checks on the built website | 363 of 363 |
 | 7 pages on 8 screen sizes, light and dark | 144 page loads, 0 layout or accessibility problems |
 
 </div>

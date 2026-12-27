@@ -38,13 +38,11 @@
 </section>
 </main>
 <!--FOOTER-->
-<script src="engine.js"></script>
-<script src="cards.js"></script>
-<script src="checker.js"></script>
+<!--CHECKER SCRIPTS-->
 <script>
 /* check.html#_ga opens on that cookie. The home page has its own #addresses, so this lives only here. */
 {
-const fromHash = () => { let n = ''; try { n = decodeURIComponent(location.hash.slice(1)); } catch {} if (/^[\w.$-]{2,80}$/.test(n) && !document.getElementById(n)) Checker.fill(n); };
+const fromHash = () => { let n = ''; try { n = decodeURIComponent(location.hash.slice(1)); } catch {} if (checkerWorks && /^[\w.$-]{2,80}$/.test(n) && !document.getElementById(n)) Checker.fill(n); };
 addEventListener('hashchange', fromHash); fromHash();
 }
 </script>

@@ -58,13 +58,13 @@ FOOTER = '''<footer class="foot">
 <script src="site.js"></script>'''
 if out.exists(): shutil.rmtree(out)
 shutil.copytree(src, out, ignore=shutil.ignore_patterns('parts'))
-PARTS = {k: (src / 'parts' / k).read_text() for k in ('checker.html', 'checker.css')}
+PARTS = {k: (src / 'parts' / k).read_text() for k in ('checker.html', 'checker.css', 'checker-scripts.html')}
 def checker(m):  # the same checker on the home page and on check.html; only the heading level and the image loading differ
     return PARTS['checker.html'].replace('{H}', m.group(1)).replace('{LOAD}', ' loading="lazy"' if m.group(2) == 'lazy' else '')
 for p in sorted(out.glob('*.html')):
     s = p.read_text(); m = re.search(r'<!--HEAD\|(.*?)\|(.*?)-->', s, re.S)
     s = s.replace(m.group(0), head(*m.groups()) + extra(p.name, *m.groups()))
-    s = re.sub(r'<!--CHECKER\|(h\d)\|(\w+)-->', checker, s.replace('/*CHECKER*/', PARTS['checker.css']))
+    s = re.sub(r'<!--CHECKER\|(h\d)\|(\w+)-->', checker, s.replace('/*CHECKER*/', PARTS['checker.css']).replace('<!--CHECKER SCRIPTS-->\n', PARTS['checker-scripts.html']))
     s = re.sub(r'<!--HEADER\|(\w*)-->', lambda m: header(m.group(1)), s).replace('<!--FOOTER-->', FOOTER)
     assert not re.search(r'<!--(HEAD|FOOTER|CHECKER)|/\*CHECKER|\{H\}|\{LOAD\}', s); p.write_text(policy(s) if URL else s)
 if URL: shutil.copy(here / 'docs/readme/social-preview.png', out / 'img/share.png')
