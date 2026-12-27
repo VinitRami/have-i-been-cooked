@@ -24,9 +24,13 @@ The first seven also run on GitHub for every change, except `mutate.cjs`. There,
 - axe finds only a part of all accessibility problems. Nobody who uses a screen reader has tested the website yet.
 - WebKitGTK is Safari's engine on Linux. It is not Safari.
 
+## Checked by hand
+
+The live website on a real Android phone, after the fourth version of 27 December 2026. This was a quick check by one person, and it doesn't replace the tests above.
+
 ## Not tested
 
-A real iPhone, a real Android phone, Safari, Edge, Brave, Windows and macOS.
+A real iPhone, Safari, Edge, Brave, Windows and macOS.
 
 If you try the website on one of these and something looks wrong, please [tell me](https://github.com/VinitRami/have-i-been-cooked/issues/new/choose).
 
