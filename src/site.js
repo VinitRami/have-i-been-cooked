@@ -25,26 +25,17 @@ if (sw) {
   });
 }
 
-/* colour theme: system, light or dark */
-const themeBox = document.querySelector('.theme');
-const setTheme = (v) => {
-  if (v === 'light' || v === 'dark') root.dataset.theme = v; else delete root.dataset.theme;
-  themeBox?.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === (v || 'system'); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-};
+/* colour theme: light or dark. Until someone presses the button, it is the one that the device uses */
+const lamp = document.getElementById('theme'), night = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : night.matches);
+const setTheme = (v) => { if (v === 'light' || v === 'dark') root.dataset.theme = v; else delete root.dataset.theme; if (lamp) { lamp.setAttribute('aria-checked', String(isDark())); lamp.title = isDark() ? 'Switch to light' : 'Switch to dark'; } };
 setTheme(store.get('hibc-theme'));
-themeBox?.addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  store.set('hibc-theme', b.dataset.v);
-  setTheme(b.dataset.v);
+lamp?.addEventListener('click', () => {
+  /* the same as the device: then the page keeps following the device, for example when it turns dark in the evening */
+  const v = isDark() ? 'light' : 'dark', keep = v === (night.matches ? 'dark' : 'light') ? 'system' : v;
+  store.set('hibc-theme', keep); setTheme(keep);
 });
-themeBox?.addEventListener('keydown', (e) => {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const bs = [...themeBox.querySelectorAll('button')];
-  const i = bs.indexOf(document.activeElement);
-  const n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
-  n.focus(); n.click(); e.preventDefault();
-});
+night.addEventListener('change', () => setTheme(root.dataset.theme));
 
 /* the phone menu */
 const menu = document.getElementById('menu'), nav = document.getElementById('nav');

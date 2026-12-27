@@ -1,0 +1,188 @@
+<!--HEAD|How to use it · Have I Been Cooked?|How to find a website's cookies on Windows, Mac, Linux, Android, iPhone and iPad, what each column of the cookie table means, and how to read the result.-->
+<style>
+.phead .btn{margin-top:26px}
+.prose .hs{margin:0 0 18px}.prose .shot{margin:22px 0 26px}
+/* the steps have numbers, so the headings have none */
+.prose h2::before{content:none}
+.prose em{font-style:normal;font-weight:600}
+.prose .pic img{border-radius:10px}
+/* the wide table keeps its size on a phone, and you move it with a finger */
+.slide{overflow-x:auto;border-radius:10px;box-shadow:0 0 0 1px var(--hair)}.slide img{min-width:880px;border-radius:0;box-shadow:none}
+.cl{margin:0 0 18px;border-bottom:1px solid var(--hair)}
+.cl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 24px;padding:16px 0;border-top:1px solid var(--hair)}
+.cl dt{font-size:19px;font-weight:750;font-stretch:88%;line-height:1.35}.cl dd{margin:0;font-size:16.5px}
+.cl .c1{color:var(--cook)}.cl .c2{color:var(--toast)}.cl .c3{color:var(--raw)}
+.cl dt code{display:inline-block;font-weight:600;font-stretch:100%;font-size:15px}.cl dt small{display:block;font-size:15px;font-weight:700;margin-top:4px}
+.cmd{display:block;padding:12px 14px;border-radius:10px;margin:0 0 14px;font-size:14.5px;line-height:1.7}
+.prose .warn{background:var(--cooksoft);border:0}.prose .warn b{display:block;font-size:19px;font-stretch:88%;margin-bottom:4px}
+.prose details.q summary{font-size:18px}
+@media (max-width:560px){.cl div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!--HEADER|guide-->
+<main id="main">
+<div class="wrap phead">
+<h1>How to use it</h1>
+<p class="lv lede"><span data-l="s">Find a cookie's name, paste it in the checker and read the result. Here are the steps for every device, and what everything in the cookie table means.</span><span data-l="t">How to open the cookie table in each browser, what every column means, and how to get cookies from the network tab, the console and a terminal.</span></p>
+<a class="btn pri" href="check.html">Check a cookie <span class="ar" aria-hidden="true">→</span></a>
+</div>
+<div class="wrap doc">
+<nav class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#start">What to paste</a></li><li><a href="#chrome">Chrome, Edge and Brave</a></li><li><a href="#firefox">Firefox</a></li><li><a href="#safari">Safari on a Mac</a></li><li><a href="#phone">On your phone</a></li><li><a href="#android">Android and a computer</a></li><li><a href="#iphone">iPhone or iPad and a Mac</a></li><li><a href="#columns">Every column</a></li><li><a href="#rows">Three rows as examples</a></li><li><a href="#developers">For developers</a></li><li><a href="#practice">Try it yourself</a></li><li><a href="#problems">If something goes wrong</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+<div class="prose">
+
+<section id="start"><h2>What to paste</h2>
+<p>The name of a cookie is enough. If you paste more, the checker can tell you more.</p>
+<dl class="cl">
+<div><dt>The name</dt><dd>What the cookie is for, who sets it and if it keeps you logged in.</dd></div>
+<div><dt>Name and value</dt><dd>It also looks for your email or phone number in the value.</dd></div>
+<div><dt>The whole row</dt><dd>It also checks the three safety locks, HttpOnly, Secure and SameSite. This part is optional.</dd></div>
+</dl>
+<div class="box warn"><b>Don't show your cookies to anyone</b><p>A login cookie works like your password. What you paste in the checker stays on your device. But if a person asks you to open DevTools and send them what you see, or to paste code in the Console, don't do it. Thieves use this trick to get into accounts.</p></div>
+</section>
+
+<section id="chrome"><h2>Chrome, Edge and Brave</h2>
+<ol class="hs">
+<li><b>Open the website</b><span class="lv"><span data-l="s">Use a computer. If you want to see your login cookie, log in first.</span><span data-l="t">Log in first if you want to see session cookies.</span></span></li>
+<li><b>Open DevTools</b>Press <kbd>F12</kbd> on Windows, <span class="keys"><kbd>Option</kbd> <kbd>Command</kbd> <kbd>I</kbd></span> on a Mac, or <span class="keys"><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>I</kbd></span> on Linux and a Chromebook. You can also right-click the page and choose <em>Inspect</em>.</li>
+<li><b>Open Application</b><span class="lv"><span data-l="s">It is one of the words at the top of the panel. If you can't see it, click <em>»</em>. In Edge it can also be behind the <em>+</em> button.</span><span data-l="t">If it is hidden, click <em>»</em>, or <em>+</em> in Edge. You can also press <span class="keys"><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>P</kbd></span> (<span class="keys"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>P</kbd></span> on a Mac), type <em>Show Application</em> and press <kbd>Enter</kbd>.</span></span></li>
+<li><b>Click Cookies, then the website</b><span class="lv"><span data-l="s">Both are on the left. If you see more than one address under Cookies, choose the one from your address bar. The others belong to things inside the page, such as ads or videos.</span><span data-l="t">Both are in the list on the left. Each address under Cookies is the origin of a frame in the page.</span></span></li>
+<li><b>Copy a name</b>Double-click the name and press <span class="keys"><kbd>Ctrl</kbd> <kbd>C</kbd></span>, or <span class="keys"><kbd>Command</kbd> <kbd>C</kbd></span> on a Mac. One click is not enough. Then press <kbd>Esc</kbd>, so you don't change the cookie.</li>
+<li><b>Or copy the whole row</b>Hold the mouse button on the name, move to the end of the row, let go and copy.</li>
+</ol>
+<figure class="shot"><div class="pic"><picture class="day"><img src="img/dt-light.webp" width="1320" height="660" alt="The cookie table in Chrome. The Application tab is open at the top. On the left, the website's address is under Cookies. The table has one row for each cookie." loading="lazy" decoding="async"></picture><picture class="night"><img src="img/dt-dark.webp" width="1320" height="660" alt="The cookie table in Chrome. The Application tab is open at the top. On the left, the website's address is under Cookies. The table has one row for each cookie." loading="lazy" decoding="async"></picture></div><figcaption>Chrome's own cookie table, with made-up cookies. Edge and Brave have the same one.</figcaption></figure>
+</section>
+
+<section id="firefox"><h2>Firefox</h2>
+<ol class="hs">
+<li><b>Open Storage</b>Press <span class="keys"><kbd>Shift</kbd> <kbd>F9</kbd></span> on the website. You can also press <kbd>F12</kbd> and click <em>Storage</em>.</li>
+<li><b>Click Cookies, then the website</b>Both are on the left.</li>
+<li><b>Copy a name</b>Double-click the name and copy it.</li>
+</ol>
+<p class="lv"><span data-l="s">Firefox writes <em>true</em> and <em>false</em> where Chrome shows a tick or nothing. You can't copy a whole row here. If you want the safety locks checked too, paste the name, open <em>Check its safety locks too</em> under the result and choose what you see in the table.</span><span data-l="t">The HttpOnly and Secure columns say <em>true</em> or <em>false</em>. There is no way to copy a full row, so use the lock questions under the result or copy the response header from <em>Network</em>. Right-click the heading of the table to show more columns, such as Created, Updated and HostOnly.</span></p>
+<figure class="shot"><div class="pic"><picture class="day"><img src="img/ff-light.webp" width="1580" height="410" alt="The Storage tab in Firefox with the same cookies. The HttpOnly and Secure columns say true or false." loading="lazy" decoding="async"></picture><picture class="night"><img src="img/ff-dark.webp" width="1580" height="410" alt="The Storage tab in Firefox with the same cookies. The HttpOnly and Secure columns say true or false." loading="lazy" decoding="async"></picture></div><figcaption>The same cookies in Firefox.</figcaption></figure>
+</section>
+
+<section id="safari"><h2>Safari on a Mac</h2>
+<ol class="hs">
+<li><b>Turn on the developer tools</b>You do this once. In Safari open Settings, then Advanced, and tick <em>Show features for web developers</em>.</li>
+<li><b>Open Web Inspector</b>Press <span class="keys"><kbd>Option</kbd> <kbd>Command</kbd> <kbd>I</kbd></span> on the website.</li>
+<li><b>Open Storage</b>Click <em>Storage</em> at the top, then <em>Cookies</em> and the website on the left.</li>
+<li><b>Copy the row</b>Right-click it and choose <em>Copy</em>. Safari copies the whole row, and you can paste all of it.</li>
+</ol>
+<p class="lv"><span data-l="s">If the SameSite cell is empty, the checker leaves that lock open. Safari shows an empty cell for two different settings.</span><span data-l="t">Safari puts Secure before HttpOnly, and the checker knows this order. It shows an empty SameSite cell for None and for a cookie without the attribute, so the checker leaves that one open.</span></p>
+</section>
+
+<section id="phone"><h2>On your phone</h2>
+<p>The checker works on a phone, but a phone doesn't show you a website's cookies. Many websites have their own list of cookie names, and that is enough.</p>
+<ol class="hs">
+<li><b>Find the list</b>Look at the bottom of the website for <em>Cookie settings</em>, <em>Cookie policy</em> or <em>Privacy</em>. In the cookie banner it is often behind <em>Manage</em> or <em>More options</em>.</li>
+<li><b>Open a group</b>Analytics and Advertising have the most names. Some lists also say who sets the cookie and how long it stays.</li>
+<li><b>Copy a name</b>Press and hold it, tap <em>Copy</em> and paste it in the <a href="check.html">checker</a>. You can also type it.</li>
+</ol>
+<p>These lists often leave out the login cookie, and they don't show the safety locks. For those you need a computer.</p>
+</section>
+
+<section id="android"><h2>Android and a computer</h2>
+<p>Connect the phone with a cable, and Chrome on the computer shows you the pages that are open in Chrome on the phone.</p>
+<ol class="hs">
+<li><b>Show the developer options</b>On the phone, open Settings and find <em>Build number</em>, usually under About phone. Tap it seven times.</li>
+<li><b>Turn on USB debugging</b>It is in Settings, under Developer options. The place is a little different on each phone.</li>
+<li><b>Connect the phone</b>Use a USB cable and allow the connection on the phone.</li>
+<li><b>Open the list of devices</b>Type <code>chrome://inspect/#devices</code> in the address bar of Chrome on the computer.</li>
+<li><b>Click Inspect</b>It is under the page you want. The panel that opens is the same as <a href="#chrome">on a computer</a>, with Application and Cookies.</li>
+</ol>
+<p>Turn USB debugging off again when you are done.</p>
+</section>
+
+<section id="iphone"><h2>iPhone or iPad and a Mac</h2>
+<p>Apple's tool for this works only with a Mac.</p>
+<ol class="hs">
+<li><b>Turn on Web Inspector</b>On the iPhone or iPad, open Settings, then Apps, Safari and Advanced.</li>
+<li><b>Prepare the Mac</b>Turn on the developer tools in Safari, as in <a href="#safari">the steps for a Mac</a>.</li>
+<li><b>Connect them</b>Use a cable. On the iPhone or iPad, tap <em>Trust</em> if it asks, and open the website in Safari.</li>
+<li><b>Open the page from the Mac</b>In Safari on the Mac, open the <em>Develop</em> menu, then your device, then the page.</li>
+<li><b>Copy the row</b>Open <em>Storage</em> and <em>Cookies</em>, right-click a row and choose <em>Copy</em>.</li>
+</ol>
+</section>
+
+<section id="columns"><h2>Every column</h2>
+<p class="lv"><span data-l="s">These are the columns in Chrome, from left to right. For a login cookie, look at HttpOnly, Secure and SameSite. For all other cookies, the name and the domain tell you the most.</span><span data-l="t">The columns in Chrome, from left to right. Edge and Brave show the same ones. Firefox has the first nine, <em>Last Accessed</em> and <em>Partition Key</em>. Safari puts Secure before HttpOnly.</span></p>
+<div class="slide" role="region" aria-label="The cookie table in Chrome, wide" tabindex="0"><div><div class="pic"><picture class="day"><img src="img/dt-table-light.webp" width="1960" height="286" alt="The full cookie table in Chrome with twelve columns, from Name to Priority. Only session_id has ticks under HttpOnly and Secure." loading="lazy" decoding="async"></picture><picture class="night"><img src="img/dt-table-dark.webp" width="1960" height="286" alt="The full cookie table in Chrome with twelve columns, from Name to Priority. Only session_id has ticks under HttpOnly and Secure." loading="lazy" decoding="async"></picture></div></div></div>
+<dl class="cl" style="margin-top:22px">
+<div><dt>Name</dt><dd class="lv"><span data-l="s">What the cookie is called. The checker uses the name to tell you what the cookie is for and who sets it.</span><span data-l="t">Names are case-sensitive. Name, Domain and Path identify a cookie together, so one name can appear twice, and the browser sends the one with the longer Path first. The prefixes <code>__Host-</code>, <code>__Secure-</code> and <code>__Http-</code> make the browser enforce rules. <code>__Host-</code>, for example, needs Secure and Path=/ and allows no Domain.</span></dd></div>
+<div><dt>Value</dt><dd class="lv"><span data-l="s">What the website saved. It can be a word, such as <em>dark</em>, or a long ID. For a login cookie the value is as secret as a password, so don't show it to anyone.</span><span data-l="t">The website decides what is in it. <code>%20</code> and similar codes are URL encoding. A value that starts with <code>eyJ</code> is often a JWT, and anyone who has it can decode and read it. Press <em>Hide the values</em> in the checker if other people can see your screen.</span></dd></div>
+<div><dt>Domain</dt><dd class="lv"><span data-l="s">Which website gets the cookie. With a dot in front, as in .example.com, all its subdomains get it too, such as shop.example.com.</span><span data-l="t">A dot in front means that the Domain attribute was set, so every subdomain gets the cookie and can overwrite it. Without a dot the cookie is host-only.</span></dd></div>
+<div><dt>Path</dt><dd class="lv"><span data-l="s">Which part of the website gets the cookie. A single <em>/</em> means the whole website.</span><span data-l="t">A prefix match on the path of the request. It is not a security border, because other pages on the same host can get around it.</span></dd></div>
+<div><dt>Expires / Max-Age</dt><dd class="lv"><span data-l="s">When your browser deletes the cookie. <em>Session</em> means when you close the browser.</span><span data-l="t">Chrome shows the time in UTC. If a cookie has both, Max-Age wins. <em>Session</em> means that neither was set, and a browser that restores your tabs can keep these cookies too. Chrome and Firefox cut every lifetime to 400 days.</span></dd></div>
+<div><dt>Size</dt><dd class="lv"><span data-l="s">How big the cookie is. One letter is about one byte, and small numbers are normal.</span><span data-l="t">The name plus the value in bytes. Browsers refuse a cookie when the two are over 4,096 bytes together.</span></dd></div>
+<div><dt>HttpOnly</dt><dd class="lv"><span data-l="s">A tick means that code on the page can't read the cookie. A login cookie needs this tick, because it stops bad code from copying your login.</span><span data-l="t"><code>document.cookie</code>, <code>cookieStore</code> and <code>fetch</code> can't see it. An XSS bug can't copy the value then, but the injected code can still send requests in your name while the page is open.</span></dd></div>
+<div><dt>Secure</dt><dd class="lv"><span data-l="s">A tick means that the cookie travels only over a safe connection (https). A login cookie needs this tick too.</span><span data-l="t">Sent over HTTPS only. In Chrome and Firefox, a page on http:// can't set it either. Without it, one request over http:// is enough for someone on the same network to read the cookie.</span></dd></div>
+<div><dt>SameSite</dt><dd class="lv"><span data-l="s">If other websites can use the cookie in the background. <em>Strict</em> and <em>Lax</em> stop this, and <em>None</em> allows it. If the cell is empty, the website did not choose.</span><span data-l="t"><em>Strict</em> sends it with same-site requests only. <em>Lax</em> also sends it when someone follows a link from another website. <em>None</em> sends it with every request and needs Secure. If it is empty, Chrome, Edge and Brave treat the cookie as Lax. Firefox and Safari don't have this default.</span></dd></div>
+<div><dt>Partition key site</dt><dd class="lv"><span data-l="s">Empty for most cookies. If there is a website here, the cookie works only inside that website, so it can't follow you to other ones.</span><span data-l="t">Filled when the cookie has the Partitioned attribute. The browser keeps a separate copy for each website in the address bar. Partitioned needs Secure.</span></dd></div>
+<div><dt>Cross Site</dt><dd class="lv"><span data-l="s">Belongs to the column before it. You can ignore it.</span><span data-l="t">The second half of the partition key. It says if the cookie was set in a frame that has another website above it.</span></dd></div>
+<div><dt>Priority</dt><dd class="lv"><span data-l="s">Which cookies Chrome deletes first when a website has too many. It is almost always Medium.</span><span data-l="t">Low, Medium (the default) or High, only in Chrome, Edge and Brave. When a website has more than 180 cookies, Chrome deletes older ones until about 150 are left and starts with Low. Firefox has the same numbers but no Priority.</span></dd></div>
+</dl>
+</section>
+
+<section id="rows"><h2>Three rows as examples</h2>
+<p>These rows are in the picture above. This is what the checker says about them, and why.</p>
+<dl class="cl">
+<div><dt><code>session_id</code><small class="c3">Raw</small></dt><dd class="lv"><span data-l="s">A login cookie the way it should be. HttpOnly and Secure have a tick, SameSite is Lax, and the cookie goes away when you close the browser.</span><span data-l="t">HttpOnly, Secure and SameSite=Lax, host-only, and no Expires. There is nothing to report.</span></dd></div>
+<div><dt><code>auth_token</code><small class="c1">Cooked</small></dt><dd class="lv"><span data-l="s">The name says that this is a login, and both ticks are missing. Bad code on the page could copy it, and it stays for 30 days.</span><span data-l="t">A credential without HttpOnly and without Secure, and SameSite is not set. It lives for 30 days, so a copy stays useful for a long time.</span></dd></div>
+<div><dt><code>_fbp</code><small class="c2">Toasted</small></dt><dd class="lv"><span data-l="s">An ad cookie from Meta, the company behind Facebook. The missing ticks don't matter much here, because this cookie doesn't log you in. You get Toasted because it helps an ad company recognise you.</span><span data-l="t">The Meta Pixel sets it from script, so it can't have HttpOnly. It is a known advertising ID on .example.com, and that alone gives a medium finding.</span></dd></div>
+</dl>
+</section>
+
+<section id="developers"><h2>For developers</h2>
+<div class="lv"><p data-l="s">This part is for people who build websites. It shows how to get cookies from the network tab, a terminal and the console. Turn on <em>Technical</em> at the top of the page to read it.</p>
+<div data-l="t">
+<h3>Network tab</h3>
+<p>Open <em>Network</em>, tick <em>Preserve log</em> and reload. Click the request, then copy the <code>set-cookie</code> lines under Response Headers. This is the best source, because you see exactly what the server sent, with redirects and login requests too. You also see cookies here that the browser refused.</p>
+<p>In the cookie table of Chrome, right-click a row and choose <em>Show requests with this cookie</em> to see where a cookie is sent.</p>
+<h3>Terminal</h3>
+<code class="cmd">curl -sI https://example.com | <span class="keys">grep -i set-cookie</span></code>
+<p>On Windows:</p>
+<code class="cmd">curl.exe -sI https://example.com | <span class="keys">findstr /i set-cookie</span></code>
+<p>This sends a HEAD request. If a server answers HEAD without cookies, use GET and print only the headers:</p>
+<code class="cmd">curl -s -o /dev/null -D - https://example.com | <span class="keys">grep -i set-cookie</span></code>
+<p>You can also paste the full response in the checker. curl runs no scripts, so cookies that JavaScript sets are missing.</p>
+<h3>Console</h3>
+<code class="cmd">document.cookie</code>
+<p>This gives the names and values that a script can read, without any flags. <code>await cookieStore.getAll()</code> gives the same cookies as a list. In Chrome each one also has its domain, path, expiry and SameSite. Firefox and Safari give only the name and the value. HttpOnly cookies are in neither.</p>
+<p>A script can't read <code>Set-Cookie</code> through <code>fetch</code> either, because browsers hide this header.</p>
+</div></div>
+</section>
+
+<section id="practice"><h2>Try it yourself</h2>
+<ol class="hs">
+<li><b>See what a cookie banner changes</b><span class="lv"><span data-l="s">Open a news website in a private window and look at the cookie table. Accept the cookies and look again. Paste some of the new names in the checker. Most of them are there for ads or to count visits.</span><span data-l="t">Open a news website in a private window. Compare the table before and after you accept, and look at the Domain column. Paste the new names together, and the checker reads them all.</span></span></li>
+<li><b>Find your login cookie</b>Choose a website where you can easily log in again. Right-click a row, choose <em>Delete</em> and reload the page. If you are logged out, that was the login cookie.</li>
+<li><b>Compare the ticks</b><span class="lv"><span data-l="s">Look at the HttpOnly column. A login cookie should have a tick there. Cookies that count visits don't have one, because their own code on the page must read them.</span><span data-l="t">Run <code>document.cookie</code> in the Console and compare it with the table. A name that is in the table for this page but not in the Console is HttpOnly.</span></span></li>
+</ol>
+</section>
+
+<section id="problems"><h2>If something goes wrong</h2>
+<details class="q"><summary>Nothing happens when I press F12<span class="pl" aria-hidden="true"></span></summary><div class="a"><p>On many laptops you have to hold <kbd>Fn</kbd> and then press <kbd>F12</kbd>. You can also right-click the page and choose <em>Inspect</em>. On a computer from work or school, DevTools can be switched off.</p></div></details>
+<details class="q"><summary>The table is empty<span class="pl" aria-hidden="true"></span></summary><div class="a"><p>Click the website's address under Cookies, then reload the page. Some websites set no cookies until you accept them or log in. If there is text in the Filter box, delete it.</p></div></details>
+<details class="q"><summary>The names are cut off<span class="pl" aria-hidden="true"></span></summary><div class="a"><p>Move the line between two column headings with the mouse to make a column wider. You always copy the full name, even if you can't see all of it.</p></div></details>
+<details class="q"><summary>I copied a name, but nothing gets pasted<span class="pl" aria-hidden="true"></span></summary><div class="a"><p>Click the name twice, quickly. The text of the name must be marked before you copy it.</p></div></details>
+<details class="q"><summary>I changed a cookie by accident<span class="pl" aria-hidden="true"></span></summary><div class="a"><p>If you are still in the cell, press <kbd>Esc</kbd>. If the change is saved, delete that row and reload the page. The website then makes a new cookie, and you may have to log in again.</p></div></details>
+<details class="q"><summary>The checker asks about safety locks<span class="pl" aria-hidden="true"></span></summary><div class="a"><p>You can leave this out. The result for the name is already complete, and the locks are extra. If you don't know an answer, leave it at <em>Not sure</em>. The checker never counts that as a problem.</p></div></details>
+</section>
+
+<section id="sources"><h2>Sources</h2>
+<p>The steps for Chrome and Firefox were tried in the browsers themselves. The steps for Safari, Android and iPhone come from the pages below and from Safari's open source code.</p>
+<ul>
+<li>Chrome: <a href="https://developer.chrome.com/docs/devtools/application/cookies" rel="noopener">View, add, edit, and delete cookies</a> and <a href="https://developer.chrome.com/docs/devtools/remote-debugging" rel="noopener">Remote debug Android devices</a></li>
+<li>Edge: <a href="https://learn.microsoft.com/en-us/microsoft-edge/devtools/storage/cookies" rel="noopener">View, edit, and delete cookies</a></li>
+<li>Firefox: <a href="https://firefox-source-docs.mozilla.org/devtools-user/storage_inspector/cookies/" rel="noopener">Cookies in the Storage Inspector</a></li>
+<li>Safari: <a href="https://webkit.org/web-inspector/enabling-web-inspector/" rel="noopener">Enabling Web Inspector</a> and <a href="https://developer.apple.com/documentation/safari-developer-tools/inspecting-ios" rel="noopener">Inspecting iOS and iPadOS</a></li>
+</ul>
+</section>
+</div>
+</div>
+</main>
+<!--FOOTER-->
+</body>
+</html>

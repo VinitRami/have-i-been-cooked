@@ -44,7 +44,7 @@
 
 | Step | What happens |
 | :--- | :--- |
-| **1. Paste** | A cookie's name, its name and value, or its whole row from the F12 table. |
+| **1. Paste** | A cookie's name, its name and value, or its whole row from the browser's cookie table. |
 | **2. Read** | It splits the line into parts, with the same rules Chrome uses. |
 | **3. Check** | It looks at the safety locks and finds the name in a list of 2,287 cookies. |
 | **4. Answer** | You get the result, the reason and a fixed line to copy. |
@@ -85,8 +85,9 @@
 | :--- | :--- |
 | **For everyone** | Every result is in simple words first. It says what the cookie does and what you can do about it. |
 | **For people who run a website** | You get the fixed line to copy, and a list of what each part of the cookie means. |
+| **For people who want to learn** | [The guide](https://cooked.vinitrami.co.in/guide.html#columns) explains every column of the browser's cookie table, with things to try yourself. |
 | **For security people** | Turn on Technical. You see the exact attribute, what it allows and how browsers differ. |
-| **On any device** | It works on phones, tablets and computers, in light and dark. Phones don't show you a website's cookies, so you need a computer to find one. |
+| **On any device** | It works on phones, tablets and computers, in light and dark. [The guide](https://cooked.vinitrami.co.in/guide.html) has the steps for each one. |
 
 </div>
 
@@ -123,8 +124,8 @@
 | Test | Result |
 | :--- | :--- |
 | The same made-up cookies in real Chrome and in the checker | 4,985 compared, **0 different answers** |
-| Security checks on the built website | 375 of 375 |
-| 7 pages on 8 screen sizes, light and dark | 176 page loads, 0 layout or accessibility problems |
+| Security checks on the built website | 515 of 515 |
+| 8 pages on 8 screen sizes, light and dark | 208 page loads, 0 layout or accessibility problems |
 
 </div>
 
@@ -200,9 +201,9 @@ It also decodes the value on your device (percent, base64, JSON and JWT) to see 
 
 | Folder | What is in it |
 | --- | --- |
-| `src/` | The 7 pages, the checker, the styles, the fonts and the pictures |
+| `src/` | The 8 pages, the checker, the styles, the fonts and the pictures |
 | `test/` | The tests. [docs/TESTS.md](docs/TESTS.md) says what each one does |
-| `art/` | The Blender scripts that made the cookies and the photos on this page, and the script that makes the fonts for the PDF report |
+| `art/` | The scripts that made the cookies and the photos on this page, and the script that makes the fonts for the PDF report |
 | `docs/` | The rules, the tests and the pictures on this page |
 | `licenses/` | The licences of the work by other people |
 | `build.py` | Puts the shared header and footer into each page |
@@ -231,7 +232,7 @@ On Vercel, import this repository and press **Deploy**. `vercel.json` has the bu
 
 ```bash
 npm ci && npx playwright install chromium     # once
-npm test                # 85 tests of the rules, with random input
+npm test                # 97 tests of the rules, with random input
 npm run test:chrome     # gives the same cookies to real Chrome and to the checker
 npm run test:html       # valid HTML
 npm run serve &         # the next one needs the website running

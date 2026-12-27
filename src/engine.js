@@ -263,19 +263,21 @@ function judgeCookie(c, ctx = {}) {
   if (is.known && is.login && !inside.placeholder) inside.secret = true;
   const f = [], q = c.name || 'This cookie', add = (sev, id, t, d, fix) => f.push({ sev, id, t, d, fix });
   const sev = is.sure ? 'high' : 'medium', kind = is.sure ? 'login' : 'session';
+  // a lock that nobody has looked at is not there and not missing either
+  const seen = (k) => c.known && !c.blind.includes(k), hidden = seen('httponly') && c.httpOnly;
   if (c.keep && !c.deletes) {
-    if (is.login && c.known && !c.httpOnly) add(sev, 'no-httponly', ['Any code on the page can copy your login', `A ${kind} cookie that page scripts can read`],
+    if (is.login && seen('httponly') && !c.httpOnly) add(sev, 'no-httponly', ['Any code on the page can copy your login', `A ${kind} cookie that page scripts can read`],
       [is.sure ? `${q} keeps people logged in, but code on the page can read it. An ad script or a bug on the page could copy it.` : `${q} looks like the ID of your visit. If the website uses it to keep you logged in, any code on the page could copy it.`,
        `${q} is not HttpOnly, so every script can read it through document.cookie. One XSS bug is enough to steal the session, and MFA does not help after login.`], ['Add the HttpOnly lock.', 'Add HttpOnly.']);
-    if (is.login && c.known && !c.secure && https) add(sev, 'no-secure', ['Your login can be sent without protection', `A ${kind} cookie that can travel unencrypted`],
+    if (is.login && seen('secure') && !c.secure && https) add(sev, 'no-secure', ['Your login can be sent without protection', `A ${kind} cookie that can travel unencrypted`],
       [`${q} is also sent over connections that are not secure. On public Wi-Fi, someone nearby could read it.`, `${q} is not marked Secure, so the browser attaches it to http:// requests too.`], ['Add the Secure lock.', 'Add Secure.']);
     if (is.login && c.known && !https) add('high', 'http-login', ['Your login is sent without protection', 'A credential over plain HTTP'],
       ['This website has no secure connection, so anyone on the same network can read your login.', 'The response came over http://, so others on the network can read the value whatever flags it has.'], ['Move the website to https://.', 'Serve over HTTPS, then add Secure.']);
     if ((is.login || is.known) && c.sameSite === 'None') add('medium', 'none-login', ['Other websites can use your login in the background', `A ${kind} cookie sent with requests from other sites`],
       [`When another website contacts this one, the browser sends ${q} too, and you don't see it.`, `With SameSite=None the browser sends ${q} with cross-site requests, which makes request forgery possible.`], ['Set SameSite to Lax.', 'Use SameSite=Lax, or Strict for high-value actions.']);
     const pii = [inside.email && 'email address', inside.phone && 'phone number'].filter(Boolean).join(' and ');
-    if (pii) add(c.known && c.httpOnly ? 'medium' : 'high', 'pii', [`Anyone who sees this cookie can read your ${pii}`, `${pii[0].toUpperCase()}${pii.slice(1)} in a cookie`],
-      [c.known && c.httpOnly ? `The browser sends ${q}, with your ${pii} in it, on every request to this website.` : `${q} holds your ${pii}, and any code on the page can read it.`, `${q} holds ${inside.steps.length ? `(after ${inside.steps.join(' and ')}) ` : ''}a readable ${pii}${c.known && c.httpOnly ? '. It is HttpOnly, but the browser sends it with every request.' : c.known ? ' and is not HttpOnly.' : '.'}`],
+    if (pii) add(hidden ? 'medium' : 'high', 'pii', [`Anyone who sees this cookie can read your ${pii}`, `${pii[0].toUpperCase()}${pii.slice(1)} in a cookie`],
+      [hidden ? `The browser sends ${q}, with your ${pii} in it, on every request to this website.` : `${q} holds your ${pii}, and any code on the page can read it.`, `${q} holds ${inside.steps.length ? `(after ${inside.steps.join(' and ')}) ` : ''}a readable ${pii}${hidden ? '. It is HttpOnly, but the browser sends it with every request.' : seen('httponly') ? ' and is not HttpOnly.' : '.'}`],
       ['Keep it on the server and store only an ID.', 'Store a random ID and look the person up on the server.']);
     if (is.purpose === 'marketing' && !c.partitioned) add('medium', 'tracker', [`${row.platform} can track you`, `Cross-site marketing cookie (${row.platform})`],
       ['It can recognise you on other websites too and learn what you look at and buy.', 'This marketing cookie is not partitioned, so it is the same ID on every site that loads this vendor.'], ['Ask visitors before you set it.', 'Set it only after consent, or make it Partitioned where it is embedded.']);
@@ -283,16 +285,18 @@ function judgeCookie(c, ctx = {}) {
     if (inside.format === 'jwt' && !pii && inside.id) add('info', 'jwt-id', ['This login token has your details in it', 'JWT with identifying claims'], ['Anyone who gets a copy can read who you are, even after it expires.', `The token is encoded and anyone can decode it. Claims: ${inside.claims.join(', ')}.`], ['Keep only the details it needs.', 'Keep only the sub and exp claims.']);
     if (is.login && c.known && !c.hostOnly) add('info', 'wide-domain', ['Every part of the site gets the login', 'Credential shared with all subdomains'], [`${q} is also sent to every address ending in ${c.domain}, such as a blog or an old test site.`, `Domain=${c.domain} means it is not host-only. One weak subdomain can read or overwrite it.`], ['Remove Domain if one address is enough.', 'Remove Domain, and think about using the __Host- prefix.']);
     if (is.login && c.known && c.life > 90 * DAY) add('info', 'long-login', ['You stay logged in for a long time', 'Long-lived credential'], [`A copied login would work for up to ${human(c.life)}.`, `The lifetime is ${human(c.life)}. Rotate it, or tie it to the device with DBSC.`], ['Make it shorter, or renew it often.', 'Shorten Max-Age and rotate on use.']);
-    if (is.login && c.known && !c.sameSite && !c.blind.includes('samesite')) add('info', 'no-samesite', ['Not every browser protects this cookie', 'No SameSite, and the default depends on the browser'], ['The SameSite lock is missing. Chrome, Edge and Brave use a safe setting on their own, but Firefox and Safari don\'t.', 'Chromium 80+ treats it as Lax. Firefox and Safari have no such default, so they can send it with cross-site requests.'], ['Add SameSite=Lax.', 'Set SameSite=Lax.']);
+    if (is.login && seen('samesite') && !c.sameSite) add('info', 'no-samesite', ['Not every browser protects this cookie', 'No SameSite, and the default depends on the browser'], ['The SameSite lock is missing. Chrome, Edge and Brave use a safe setting on their own, but Firefox and Safari don\'t.', 'Chromium 80+ treats it as Lax. Firefox and Safari have no such default, so they can send it with cross-site requests.'], ['Add SameSite=Lax.', 'Set SameSite=Lax.']);
     if (c.capped) add('info', 'capped', ['It asks to stay too long', 'Lifetime above the 400-day cap'], [`It asks for ${human(c.asked)}. Chrome and Firefox keep it 400 days at most.`, `It asks for ${human(c.asked)}. Chrome and Firefox store it as 400 days.`]);
   }
   return { cookie: c, inside, row, ...is, findings: f };
 }
 const RANK = { high: 0, medium: 1, info: 2 };
+/** the locks that the person was asked about and left at "Not sure" */
+const unseen = (c) => (c.told ? ['httponly', 'secure', 'samesite'].filter((k) => c.blind.includes(k)) : []);
 function verdict(reports) {
   const live = reports.filter((r) => r.cookie.keep), all = live.flatMap((r) => r.findings).sort((a, b) => RANK[a.sev] - RANK[b.sev]);
   const n = { high: 0, medium: 0, info: 0 }; all.forEach((f) => n[f.sev]++);
-  return { done: !reports.length ? null : !live.length ? 'refused' : n.high ? 'cooked' : n.medium ? 'toasted' : 'raw', n, refused: reports.length - live.length, unknown: reports.some((r) => !r.cookie.known) };
+  return { done: !reports.length ? null : !live.length ? 'refused' : n.high ? 'cooked' : n.medium ? 'toasted' : 'raw', n, refused: reports.length - live.length, unknown: reports.some((r) => !r.cookie.known || unseen(r.cookie).length > 0) };
 }
 function human(s) {
   if (s === null) return 'until you close the browser';
@@ -367,16 +371,21 @@ function glued(w, rows) {
 /* one row of the cookie table. Chrome, Edge and Brave copy it with tabs between the columns. A row that was not copied to
    its end can miss the last columns, and a column that is not there is not the same as a column without a tick */
 const COLUMNS = ['name', 'value', 'domain', 'path', 'expires', 'size', 'httponly', 'secure', 'samesite', 'partition', 'cross', 'priority'];
+/* Safari puts Secure before HttpOnly, and it writes the size with its unit: "26 B" */
+const SAFARI = ['name', 'value', 'domain', 'path', 'expires', 'size', 'secure', 'httponly', 'samesite'], isSafari = (cells) => cells.length > 6 && cells.length < 11 && /^[\d.,\s]+[KM]?B$/.test(cells[5]) && /^\//.test(cells[3]);
 const tableHead = (cells) => cells.map((h) => COLUMNS.find((c) => h.toLowerCase().replace(/[\s-]/g, '').startsWith(c)) || '');
 function tableRow(cells, order, opts) {
+  const safari = order === COLUMNS && isSafari(cells); if (safari) order = cells.length > 9 ? [...SAFARI.slice(0, 8), 'partition', 'samesite'] : SAFARI;
   const at = (k) => cells[order.indexOf(k)], tick = (v) => /^(?:[✓✔☑]\ufe0f?|true|yes)$/i.test(v), box = (v) => v !== undefined && (tick(v) || /^(?:|false|no|-)$/i.test(v));
   const ends = at('expires') || '', session = /^session$/i.test(ends), t = /^\d{4}-\d\d-\d\dT/.test(ends) ? Date.parse(ends) : NaN, now = opts.now ?? Date.now();
-  if (!at('name') || !/^\//.test(at('path') || '') || !(session || t) || !box(at('httponly')) || !box(at('secure')) || (at('secure') === '' && order.indexOf('secure') === cells.length - 1)) return null;
+  if (!at('name') || !/^\//.test(at('path') || '') || !(session || t || safari) || !box(at('httponly')) || !box(at('secure')) || (at('secure') === '' && order.indexOf('secure') === cells.length - 1) || (safari && cells.length < 8)) return null;
   const dom = at('domain') || '', ss = at('samesite'), site = ss && ['None', 'Lax', 'Strict'].find((x) => x.toLowerCase().startsWith(ss.toLowerCase()));
-  const c = parseSetCookie([`${at('name')}=${(at('value') || '').replace(/;/g, '%3B')}`, dom.startsWith('.') && `Domain=${dom}`, `Path=${at('path')}`, !session && `Max-Age=${Math.min(CAP, Math.max(1, Math.round((t - now) / 1000)))}`,
+  const c = parseSetCookie([`${at('name')}=${(at('value') || '').replace(/;/g, '%3B')}`, dom.startsWith('.') && `Domain=${dom}`, `Path=${at('path')}`, t && `Max-Age=${Math.min(CAP, Math.max(1, Math.round((t - now) / 1000)))}`,
     tick(at('httponly')) && 'HttpOnly', tick(at('secure')) && 'Secure', site && `SameSite=${site}`, at('partition') && 'Partitioned'].filter(Boolean).join('; '), { ...opts, host: dom.replace(/^\./, '') || null, https: true });
   // it is in the table, so the browser has already accepted it
   c.keep = true; c.why = null; c.host = dom.replace(/^\./, '') || null; c.live = true; if (ss === undefined) c.blind = ['samesite'];
+  // Safari writes the date the way the computer is set up, and it leaves SameSite empty for None too, so both stay open
+  if (safari) c.blind = [!session && 'life', !site && 'samesite'].filter(Boolean);
   return c;
 }
 const byHand = (name, value, opts, extra) => Object.assign(parseSetCookie(`${name}=${value.replace(/;/g, '%3B')}`, opts), { known: false, loose: true }, extra);
@@ -460,12 +469,12 @@ function read(text, opts = {}) {
 function check(text, opts = {}) {
   const got = read(text, opts), locks = opts.locks || new Map();
   if (got.kind === 'name' && locks.has(got.name)) { got.kind = 'jar'; got.cookies = [bareName(got.name, opts)]; }
-  // the person looked in the F12 table and told us which locks the cookie has
-  for (const c of got.cookies) if (!c.known && locks.has(c.name)) Object.assign(c, locks.get(c.name), { known: true, told: true, blind: ['life', 'scope'] });
+  // the person looked in the cookie table and told us which locks the cookie has. An answer that is not there stays open
+  for (const c of got.cookies) if (!c.known && locks.has(c.name)) { const l = locks.get(c.name), open = ['httpOnly', 'secure', 'sameSite'].filter((k) => l[k] === undefined); Object.assign(c, { httpOnly: !!l.httpOnly, secure: !!l.secure, sameSite: l.sameSite || null }, { known: true, told: true, blind: ['life', 'scope', ...open.map((k) => k.toLowerCase())] }); }
   const near = new Set(got.cookies.flatMap((c) => knownLogin(c.name, c.domain || c.host || opts.host || null)?.who || []));
   const reports = got.cookies.map((c) => judgeCookie(c, { ...opts, near }));
   return { ...got, reports, verdict: verdict(reports) };
 }
-return { check, read, parseSetCookie, cookieDate, inspect, secretLike, lookup, knownLogin, classify, judgeCookie, verdict, mend, human, mask, maskEmail, readHost, isSuffix, DAY, CAP, LIMIT };
+return { check, read, unseen, parseSetCookie, cookieDate, inspect, secretLike, lookup, knownLogin, classify, judgeCookie, verdict, mend, human, mask, maskEmail, readHost, isSuffix, DAY, CAP, LIMIT };
 })();
 if (typeof module !== 'undefined') module.exports = Cooked;
