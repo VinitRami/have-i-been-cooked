@@ -1,0 +1,12 @@
+# Changes
+
+## 27 December 2026
+
+The first version in this repository.
+
+- The cookie checker is on the home page and on its own page. It opens empty.
+- Every text is in simple English. The technical version is one switch away.
+- The browser extension is marked as coming soon.
+- Three cookies in the list showed "undefined" as the time they stay. They now show "Not stated".
+- The Copy button sits next to the heading on phones, and the table of dates on the privacy page fits small screens.
+- The README has product photos. They use the same cookies as the website and real screens of the checker.

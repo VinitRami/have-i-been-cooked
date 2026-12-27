@@ -1,0 +1,14 @@
+name: Something is broken
+description: A page looks wrong, a button does nothing, or the checker gives no answer
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "**Never paste a real cookie value here.** Please use a made-up one." }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What did you do, and what did you see? A screenshot helps." }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Your browser and device, placeholder: "Chrome 159 on Windows 11, or Safari on an iPhone 15" }
+    validations: { required: true }

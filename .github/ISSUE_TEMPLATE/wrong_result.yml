@@ -1,0 +1,21 @@
+name: Wrong result
+description: The checker is too strict, not strict enough, or says something wrong about a cookie
+labels: [wrong result]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a real cookie value here.** Anyone who reads this page could use your account.
+        Use **Copy the result** on the website, because it leaves the value out. Or change the value to `<value>`.
+  - type: textarea
+    id: line
+    attributes: { label: The cookie line, description: "With a made-up value, for example: Set-Cookie: auth_token=<value>; Path=/; Secure", render: text }
+    validations: { required: true }
+  - type: textarea
+    id: got
+    attributes: { label: What the checker said }
+    validations: { required: true }
+  - type: textarea
+    id: want
+    attributes: { label: "What it should say, and why" }
+    validations: { required: true }

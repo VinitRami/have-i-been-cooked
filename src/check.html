@@ -1,0 +1,52 @@
+<!--HEAD|Check a cookie · Have I Been Cooked?|Paste a cookie name or a Set-Cookie line to see what the cookie is for, if it is safe and how to fix it. The check runs on the page and what you type is not sent.-->
+<style>
+.top{padding-block:clamp(32px,4.4vw,56px) 24px}
+.top h1{font-size:clamp(40px,5.4vw,72px);font-stretch:73%;line-height:.96}
+.top .lede{font-size:clamp(17px,1.5vw,20px);max-width:38em;margin-top:16px}
+/*CHECKER*/
+.rules{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:24px 64px;padding-block:clamp(56px,7vw,96px)}
+.rules h2{font-size:clamp(32px,3.8vw,48px)}
+.rules .intro{color:var(--ink2);font-size:17px;margin-top:14px;max-width:28em}
+.rl{margin:0}
+.rl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 20px;padding:18px 0;border-top:1px solid var(--line)}
+.rl div:last-child{border-bottom:1px solid var(--line)}
+.rl dt{font-weight:800;font-stretch:80%;font-size:23px;line-height:1.2}.rl dd{margin:0;font-size:16px}
+.rl .c1{color:var(--cook)}.rl .c2{color:var(--toast)}.rl .c3{color:var(--raw)}
+@media (max-width:920px){.rules{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.rl div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!--HEADER|check-->
+<main id="main">
+<div class="wrap top">
+<h1>Check if a cookie is safe</h1>
+<p class="lede lv"><span data-l="s">Type a cookie's name, or paste the line a website sends to your browser. You will see what the cookie is for, if it is safe and what you can do.</span><span data-l="t">You can paste Set-Cookie lines, a full <code>curl -I</code> response, a Cookie header or a <code>document.cookie</code> string. The checker uses the same rules as Chrome, and if a line has a mistake you also get a fixed version.</span></p>
+</div>
+<div class="wrap">
+<!--CHECKER|h2|eager-->
+</div>
+
+<section class="wrap rules" aria-labelledby="h-rules">
+<div><h2 id="h-rules">How the result is decided</h2><p class="intro">The worst problem found decides the result. The rules are the same for every website.</p></div>
+<dl class="rl">
+<div><dt class="c1">Cooked</dt><dd class="lv"><span data-l="s">Code on the page can copy your login, or the login travels without protection. You also get this if your email or phone number is saved where any code can read it.</span><span data-l="t">A login cookie without HttpOnly, without Secure or sent over http://. Also an email or phone number in a cookie that scripts can read.</span></dd></div>
+<div><dt class="c2">Toasted</dt><dd class="lv"><span data-l="s">Your account is fine, but an ad company can track you, or other websites can use your login in the background.</span><span data-l="t">An ad cookie without Partitioned, SameSite=None on a login cookie, a framework session ID that scripts can read, or personal data in an HttpOnly cookie.</span></dd></div>
+<div><dt class="c3">Raw</dt><dd class="lv"><span data-l="s">There is nothing to worry about. The cookie does a normal job for the website.</span><span data-l="t">There are only info notes. Analytics, a wide Domain, a long lifetime or a missing SameSite are listed, but they don't change the result.</span></dd></div>
+<div><dt>Not saved</dt><dd class="lv"><span data-l="s">The browser refuses the cookie, so it does nothing. This is usually a mistake by the website.</span><span data-l="t">Common reasons are SameSite=None or Partitioned without Secure, a broken __Host- or __Http- prefix, a Domain that doesn't match the host, or a size over 4,096 bytes.</span></dd></div>
+</dl>
+</section>
+</main>
+<!--FOOTER-->
+<script src="engine.js"></script>
+<script src="cards.js"></script>
+<script src="checker.js"></script>
+<script>
+/* check.html#_ga opens on that cookie. The home page has its own #addresses, so this lives only here. */
+{
+const fromHash = () => { let n = ''; try { n = decodeURIComponent(location.hash.slice(1)); } catch {} if (/^[\w.$-]{2,80}$/.test(n) && !document.getElementById(n)) Checker.fill(n); };
+addEventListener('hashchange', fromHash); fromHash();
+}
+</script>
+</body>
+</html>

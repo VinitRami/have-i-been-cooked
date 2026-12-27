@@ -1,0 +1,8 @@
+name: An idea
+description: Something you miss on the website
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: "What would help you, and why" }
+    validations: { required: true }

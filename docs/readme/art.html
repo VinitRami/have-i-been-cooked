@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>README pictures</title>
+<!-- One photo and a few words each. art/readme.py makes the photos, scripts/readme-art.cjs saves each section as a picture. -->
+<style>
+/* Hallmark · component: README pictures · genre: modern-minimal · theme: custom (studio paper in flat colours, real product photos, Archivo)
+ * pre-emit critique: P5 H5 E4 S5 R5 V4 · one headline per picture, no labels above it, no gradients, no cards */
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(../../src/fonts/archivo.woff2) format('woff2')}
+:root{--ink:#14161A;--white:#fff;--sans:Archivo,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.slide{position:relative;width:900px;height:520px;overflow:hidden;border-radius:28px;margin:0 0 40px;padding:56px;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.slide[hidden]{display:none!important}.one .slide{margin:0}
+.slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.slide{isolation:isolate}
+h2{font-weight:700;font-stretch:96%;font-size:64px;line-height:.99;letter-spacing:-.036em;word-spacing:.06em;text-wrap:balance}
+p{font-weight:500;font-size:25px;line-height:1.3;letter-spacing:-.012em}
+#hero{height:550px}#hero h2{font-size:86px;line-height:.93;letter-spacing:-.045em}#hero p{font-size:27px}
+#how{height:650px;justify-content:flex-start;align-items:center;text-align:center;padding-top:42px}
+#results{height:500px;padding:0 0 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;align-content:end;text-align:center}#results h2{font-size:54px}#results p{font-size:23px;margin-top:8px}
+#numbers h2{font-size:58px}#numbers b{position:absolute;top:438px;width:200px;text-align:center;font-weight:600;font-size:23px;letter-spacing:-.012em}
+#next{height:600px;color:var(--white);justify-content:flex-start;align-items:center;text-align:center;padding-top:50px}
+#social{width:1280px;height:640px;border-radius:0;padding:80px}#social h2{font-size:128px;line-height:.92;letter-spacing:-.045em}#social p{font-size:36px}
+</style>
+<section class="slide" id="hero"><img src="photos/hero.webp" alt=""><h2>Have I<br>Been<br>Cooked?</h2><p>A free cookie checker</p></section>
+<section class="slide" id="how"><img src="photos/how.webp" alt=""><h2>Paste a cookie.<br>See what it does.</h2></section>
+<section class="slide" id="results"><img src="photos/results.webp" alt=""><div><h2>Raw</h2><p>Only what it needs</p></div><div><h2>Toasted</h2><p>Ads can track you</p></div><div><h2>Cooked</h2><p>Someone could get in</p></div></section>
+<section class="slide" id="reason"><img src="photos/reason.webp" alt=""><h2>What is<br>wrong, and<br>how to fix it</h2></section>
+<section class="slide" id="private"><img src="photos/private.webp" alt=""><h2>Your cookie<br>stays<br>with you</h2><p>Nothing you type<br>is sent or saved</p></section>
+<section class="slide" id="numbers"><img src="photos/numbers.webp" alt=""><h2>4,985 tests.<br>Same answer<br>as Chrome.</h2><b style="left:446px">Chrome</b><b style="left:669px">This checker</b></section>
+<section class="slide" id="next"><img src="photos/next.webp" alt=""><h2>The browser extension<br>is coming soon</h2></section>
+<section class="slide" id="social"><img src="photos/social.webp" alt=""><h2>Have I<br>Been<br>Cooked?</h2><p>A free cookie checker</p></section>
+</html>

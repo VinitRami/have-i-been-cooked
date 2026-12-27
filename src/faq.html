@@ -1,0 +1,141 @@
+<!--HEAD|FAQ · Have I Been Cooked?|Answers to common questions about Have I Been Cooked?, your privacy, the three results and how cookies work.-->
+<style>
+.fq{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:32px 64px;padding-block:clamp(40px,6vw,80px) 96px}
+.fq .side{position:sticky;top:96px;align-self:start}
+.fq h1{font-size:clamp(44px,6vw,84px);font-stretch:72%;line-height:.95}
+.fq .lede{font-size:18px;margin-top:18px;max-width:28em}
+.search{position:relative;margin-top:28px}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--ink2);pointer-events:none}
+.search .fi{padding-left:44px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cats button{font:600 14px var(--sans);color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:0 14px;min-height:38px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.cats button:hover{border-color:var(--ink2)}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cats small{font:500 13px var(--mono);margin-left:6px;opacity:.7}
+.ask{margin-top:32px;padding:20px 22px;border-radius:16px;background:var(--paper);border:1px solid var(--hair)}
+.ask b{display:block;font-size:18px;font-stretch:88%}
+.ask p{color:var(--ink2);font-size:15px;margin:4px 0 14px}
+.qs .grp{margin-bottom:44px}
+.qs .grp[hidden]{display:none}
+.qs h2{font-size:14px;font:500 13px var(--mono);color:var(--ink2);letter-spacing:.02em;margin-bottom:6px;display:flex;justify-content:space-between}
+.qs details.q[hidden]{display:none}
+.qs details.q summary{font-size:clamp(18px,1.6vw,20px)}
+.qs .a{font-size:16.5px}
+.qs .a a.perm{font:500 13px var(--mono);color:var(--ink3);text-decoration:none;display:inline-block;margin-top:12px}
+.qs .a a.perm:hover{color:var(--ink)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-size:14px;color:var(--ink2)}
+.tools button{font:600 14px var(--sans);color:var(--ink);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;min-height:40px}
+mark{background:color-mix(in srgb,var(--toast) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.nomatch{padding:28px 24px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--ink2)}
+.nomatch b{display:block;color:var(--ink);font-size:20px;font-stretch:86%}
+@media (max-width:900px){.fq{grid-template-columns:minmax(0,1fr)}.fq .side{position:static}.ask{display:none}}
+</style>
+</head>
+<body>
+<!--HEADER|faq-->
+<main id="main">
+<div class="wrap fq">
+<div class="side">
+<h1>Common questions</h1>
+<p class="lede">The answers are short and in simple words. Turn on <em>Technical</em> at the top of the page to see more detail.</p>
+<div class="search"><label class="vh" for="find">Search the questions</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg><input class="fi" id="find" type="search" placeholder="Search, e.g. HttpOnly or phone" autocomplete="off"></div>
+<div class="cats" role="group" aria-label="Topics" id="cats"></div>
+<div class="ask"><b>Can't find your question?</b><p>Send it to me and I will answer it.</p><a class="btn sec sm" href="contact.html#question">Ask a question <span class="ar" aria-hidden="true">→</span></a></div>
+</div>
+<div class="qs">
+<div class="tools"><span id="count" aria-live="polite"></span><button type="button" id="all">Open all</button></div>
+<div id="list">
+
+<div class="grp" data-c="basics"><h2>The basics</h2>
+<details class="q" id="q-what"><summary>What does Have I Been Cooked? do?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s"><a href="check.html">Give it a cookie</a>, either its name or the line a website sent. It tells you what the cookie is for, if it is safe and what you can do. The result is raw, toasted or cooked.</p><p data-l="t">It reads Set-Cookie lines, full responses, Cookie headers and document.cookie strings with the rules of Chrome's cookie jar. It decodes the value on your device, looks for the name in a list of 2,287 known cookies, checks it against a set of rules and writes a fixed header. The worst problem decides the result.</p></div></details>
+<details class="q" id="q-cookie"><summary>What is a cookie?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">A cookie is a small note that a website saves in your browser. Your browser sends it back each time you visit. This is how a website remembers that you are logged in or what is in your cart. Ad companies use cookies to recognise you on other websites.</p><p data-l="t">A cookie is a name=value pair, set through Set-Cookie or document.cookie. Domain and Path say where it is sent, and Expires or Max-Age say how long it lasts. It can also have the Secure, HttpOnly, SameSite and Partitioned attributes. The browser adds matching cookies to each request.</p></div></details>
+<details class="q" id="q-free"><summary>Is it free?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Yes, it is free. It has no ads and no paid version, and you don't need an account.</p><p data-l="t">There is no telemetry, and no server sees what you type. The code is on the page and anyone can read it.</p></div></details>
+<details class="q" id="q-browsers"><summary>Does it work on my phone?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Yes, this website works on phones, tablets and computers. But phones don't show you a website's cookies, so you need a computer to find one.</p><p data-l="t">The checker is made for current versions of Chrome, Edge, Brave, Firefox and Safari. If browsers treat a cookie differently, the result tells you.</p></div></details>
+<details class="q" id="q-install"><summary>When can I get the browser extension?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">It is coming soon. It will work in Chrome, Edge and Brave on a computer first, and it will check a whole website in one click. When it is ready, you will find a button to add it on this website.</p><p data-l="t">There is no public download yet. If someone offers you one, it is not from me.</p></div></details>
+</div>
+
+<div class="grp" data-c="safety"><h2>Safety and privacy</h2>
+<details class="q" id="q-safe"><summary>Is it safe to paste a cookie here?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Yes. The page reads it on your device and does not send or save it. But a login cookie works like a password, so hide its value before you share your screen and never give it to anyone.</p><p data-l="t">The checker needs only the name and the flags, so you can replace a live value with <code>&lt;value&gt;</code> before you paste. The results and the copied text never show a value.</p></div></details>
+<details class="q" id="q-send"><summary>Can this website send my cookies somewhere?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">No. The check runs in your own browser, and there is no server that receives your cookie. The <a href="privacy.html#paste">privacy policy</a> explains what happens to it.</p><p data-l="t">While you type, the page loads two files from this website at most, the list of known cookies and the public suffix list. You can check this yourself. Open DevTools, go to Network, and you will see that no request contains what you typed.</p></div></details>
+<details class="q" id="q-share"><summary>Should I send my cookies to someone to check?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">No, never. A login cookie works like your password and the code on your phone together. If someone asks for your cookies, even someone who says they are from support, they may be trying to get into your accounts. Use <em>Copy the result</em> instead, because it leaves the values out.</p><p data-l="t">Session cookies are bearer credentials. Criminals who steal accounts, and people who pretend to be support staff, often ask victims to export their cookies. Share the copied result instead. It contains no values.</p></div></details>
+</div>
+
+<div class="grp" data-c="verdicts"><h2>Your result</h2>
+<details class="q" id="q-verdict"><summary>What do raw, toasted and cooked mean?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Raw means the cookie does only what the website needs. Toasted means your account is fine, but ad companies can track you. Cooked means something can put your account or your personal details at risk. <a href="index.html#verdicts">See all three</a>.</p><p data-l="t">Raw means only info notes, or none. Toasted means at least one medium finding, such as a cross-site tracker, a login cookie with SameSite=None or personal data in Web Storage. Cooked means at least one high finding, such as a login cookie without HttpOnly or without Secure on HTTPS, personal data in a cookie that scripts can read, a token in localStorage, or plain HTTP.</p></div></details>
+<details class="q" id="q-toasted"><summary>Why does a popular website get "Toasted"?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Most big websites let ad companies recognise you on other websites too. This does not put your account at risk, but it is good to know.</p><p data-l="t">Ad cookies without Partitioned, or known ad hosts, count as a medium finding. Chrome still allows third-party cookies by default.</p></div></details>
+<details class="q" id="q-login"><summary>What is a login cookie?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">It is the cookie that keeps you logged in. If someone copies it, they can use your account without your password or the code sent to your phone.</p><p data-l="t">It is a bearer credential. Anyone who has it can use it, and MFA does not stop them. Device Bound Session Credentials (the Secure-Session-Registration header) tie it to a key in the device's hardware. Chrome 145 on Windows and 147 on macOS support this, but most websites don't use it yet.</p></div></details>
+<details class="q" id="q-wrong"><summary>Can the result be wrong?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Yes, sometimes. The checker can only use what it sees in the line you paste. It treats a long random value as a secret. If a cookie is not on the public list, it guesses from the name.</p><p data-l="t">It can raise a false alarm when a random value is not a secret. It can also miss things it doesn't see, such as problems on the server, other cookies on the website, or tokens kept in memory or in Web Storage.</p></div></details>
+</div>
+
+<div class="grp" data-c="owners"><h2>If you run a website</h2>
+<details class="q" id="q-owner"><summary>My website got "Cooked". What should I do?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s"><a href="check.html">Paste the cookie's line</a>. For every problem you will see how to fix it, and often the fix is only one word. You also get the fixed line to copy. Change it on your website, then check again.</p><p data-l="t">Fix the high findings first. Put HttpOnly and Secure on login cookies (the __Host-Http- prefix enforces both in Chrome 140 and Firefox 143, and Safari ignores it). Don't keep personal data in cookies that scripts can read, or bearer tokens in localStorage. After that, load trackers only when the visitor agrees.</p></div></details>
+<details class="q" id="q-dispute"><summary>I think the result for my website is wrong.<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Tell me the website and what you think is wrong. If a rule is too strict, I will change it for everyone. <a href="contact.html#owner">Write to me</a>.</p><p data-l="t">Send the copied result and the names of the cookies. The rules are fixed and the same for every website.</p></div></details>
+</div>
+
+<div class="grp" data-c="tech"><h2>How cookies work</h2>
+<details class="q" id="q-locks"><summary>What do Secure, HttpOnly and SameSite do?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">They are safety locks. With Secure, the browser sends the cookie only over a safe connection. HttpOnly stops code on the page from reading it. SameSite stops other websites from using it in the background.</p><p data-l="t">Secure means HTTPS only. HttpOnly hides the cookie from document.cookie. SameSite can be Strict, Lax or None and controls if the cookie is sent with cross-site requests. None requires Secure.</p></div></details>
+<details class="q" id="q-partitioned"><summary>What are partitioned cookies?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">They are a newer kind of cookie. The browser keeps them separately for each website you visit, so a video or chat box inside a page can't track you from one website to another.</p><p data-l="t">This is also called CHIPS. The Partitioned attribute stores a cookie separately for each top-level site (Chrome 114, Firefox 141, Safari 26.2). The checker doesn't count these cookies as cross-site trackers.</p></div></details>
+<details class="q" id="q-third"><summary>Does Chrome block third-party cookies now?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">No, not by default. Google decided to keep them on. You can turn them off yourself in Chrome's settings.</p><p data-l="t">Third-party cookies are still on by default, and Google ended the Privacy Sandbox APIs in October 2025. You can block them in chrome://settings/cookies.</p></div></details>
+<details class="q" id="q-400"><summary>Why is 400 days the longest a cookie can stay?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><p data-l="s">Chrome and Firefox don't keep any cookie for more than 400 days, even if the website asks for more. Google Analytics asks for two years and gets 400 days.</p><p data-l="t">The limit comes from the draft that will replace RFC 6265 (draft-ietf-httpbis-rfc6265bis). Chrome has applied it since version 104, when a cookie is written. Firefox applies it too.</p></div></details>
+</div>
+
+</div>
+<div class="nomatch" id="none" hidden><b>No question found.</b><p>Try another word or <a href="contact.html#question">ask me</a>.</p></div>
+</div>
+</div>
+</main>
+<!--FOOTER-->
+<script>
+{
+const list = document.getElementById('list'), find = document.getElementById('find'), cats = document.getElementById('cats');
+const groups = [...list.querySelectorAll('.grp')], qs = [...list.querySelectorAll('details.q')];
+const names = { all: 'All' }; groups.forEach((g) => names[g.dataset.c] = g.querySelector('h2').textContent);
+let cat = 'all';
+cats.innerHTML = Object.entries(names).map(([k, v]) => `<button type="button" data-c="${k}" aria-pressed="${k === 'all'}">${v}<small>${k === 'all' ? qs.length : list.querySelectorAll(`[data-c="${k}"] details`).length}</small></button>`).join('');
+/* keep each question's original text so highlights can be undone */
+qs.forEach((q) => q.querySelectorAll('summary, .a p').forEach((el) => el.dataset.html = el.innerHTML));
+const mark = (el, words) => {
+  el.innerHTML = el.dataset.html;
+  if (!words.length) return;
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode);
+  const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  nodes.forEach((n) => { if (!re.test(n.data)) return; re.lastIndex = 0; const s = document.createElement('span'); s.innerHTML = n.data.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(re, '<mark>$1</mark>'); n.replaceWith(s); });
+};
+const apply = () => {
+  const words = find.value.trim().toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+  let shown = 0;
+  qs.forEach((q) => {
+    const inCat = cat === 'all' || q.closest('.grp').dataset.c === cat;
+    const text = q.textContent.toLowerCase();
+    const hit = inCat && words.every((w) => text.includes(w));
+    q.hidden = !hit; if (hit) shown++;
+    q.querySelectorAll('summary, .a p').forEach((el) => mark(el, hit ? words : []));
+    if (hit && words.length) q.open = true;
+  });
+  groups.forEach((g) => g.hidden = !g.querySelector('details.q:not([hidden])'));
+  document.getElementById('none').hidden = shown > 0;
+  document.getElementById('count').textContent = `${shown} ${shown === 1 ? 'question' : 'questions'}`;
+};
+find.addEventListener('input', apply);
+cats.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  cat = b.dataset.c;
+  cats.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  apply();
+});
+const all = document.getElementById('all');
+all.addEventListener('click', () => {
+  const open = all.textContent === 'Open all';
+  qs.forEach((q) => { if (!q.hidden) q.open = open; });
+  all.textContent = open ? 'Close all' : 'Open all';
+});
+/* every question has its own address */
+qs.forEach((q) => q.querySelector('.a').insertAdjacentHTML('beforeend', `<a class="perm" href="#${q.id}">Link to this answer #</a>`));
+const openHash = () => { const q = document.getElementById(location.hash.slice(1)); if (q && q.matches('details.q')) { q.open = true; q.scrollIntoView({ block: 'start' }); } };
+addEventListener('hashchange', openHash); openHash();
+apply();
+}
+</script>
+</body>
+</html>

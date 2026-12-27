@@ -1,0 +1,22 @@
+/* Every browser-behaviour claim the site makes, tried in real browsers. node claims.cjs */
+const https = require('https'), lab = require('./lab.cjs'), wd = require('./wd.cjs');
+const A = 'www.lab-one.test', B = 'www.lab-two.test', NAMES = {
+  'no SameSite': 'c1=1; Secure; Path=/', 'SameSite=Lax': 'c2=1; Secure; Path=/; SameSite=Lax', 'SameSite=None': 'c3=1; Secure; Path=/; SameSite=None', 'SameSite=None without Secure': 'c4=1; Path=/; SameSite=None', '__Host- without Secure': '__Host-c5=1; Path=/',
+  '__Host- with Domain': '__Host-c6=1; Secure; Path=/; Domain=lab-one.test', '__Host-Http- without HttpOnly': '__Host-Http-c7=1; Secure; Path=/', '__Http- without HttpOnly': '__Http-c8=1; Secure; Path=/', '__Host-Http- complete': '__Host-Http-c9=1; Secure; HttpOnly; Path=/', 'Partitioned without Secure': 'ca=1; Path=/; Partitioned',
+  'unknown SameSite word': 'cb=1; Secure; Path=/; SameSite=foo', 'over 4096 bytes': 'cc=' + 'v'.repeat(4100) + '; Secure; Path=/', 'Domain of another site': 'cd=1; Domain=lab-two.test; Path=/', 'Max-Age 2 years': 'ce=1; Secure; Path=/; Max-Age=63072000', 'nameless with equals': '=cf=1; Secure; Path=/', '__Secure- without Secure': '__Secure-cg=1; Path=/' };
+const id = (l) => (/(c[0-9a-g])=/.exec(l) || [])[1];
+(async () => {
+  const c = lab.cert(), seen = {}; const srv = https.createServer({ key: c.key, cert: c.cert }, (q, r) => { const u = new URL(q.url, 'https://x'), ck = q.headers.cookie || ''; r.setHeader('cache-control', 'no-store');
+    if (u.pathname === '/set') { r.setHeader('set-cookie', Object.values(NAMES)); return r.end('<!doctype html>ok'); }
+    if (u.pathname === '/echo') { seen[u.searchParams.get('k')] = ck; r.setHeader('content-type', 'text/html'); return r.end('<!doctype html>seen'); }
+    if (u.pathname === '/post') return r.end(`<!doctype html><form method=post action="https://${A}:${q.socket.localPort}/echo?k=${u.searchParams.get('k')}"></form><script>document.forms[0].submit()</script>`);
+    r.setHeader('content-type', 'text/html'); if (u.pathname === '/cross') return r.end(`<!doctype html><img src="https://${A}:${q.socket.localPort}/echo?k=${u.searchParams.get('k')}">cross`);
+    r.setHeader('content-type', 'text/html'); r.end('<!doctype html>'); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const P = srv.address().port, out = {};
+  const run = async (label, d) => { await d.go(`https://${A}:${P}/set`); await d.sleep(400); await d.go(`https://${A}:${P}/echo?k=${label}-same`); await d.sleep(400); await d.go(`https://${B}:${P}/cross?k=${label}-cross`); await d.sleep(900); await d.go(`https://${B}:${P}/post?k=${label}-post`); await d.sleep(900); await d.go(`https://${A}:${P}/`); const js = await d.js(() => document.cookie), jar = await d.cookies(); if (label === 'Firefox') console.log('Firefox, as installed: laxByDefault =', await d.pref('network.cookie.sameSite.laxByDefault'), ', noneRequiresSecure =', await d.pref('network.cookie.sameSite.noneRequiresSecure')); out[label] = { v: d.version, same: seen[label + '-same'] || '', cross: seen[label + '-cross'] || '', post: seen[label + '-post'] || '', js, jar }; await d.quit(); };
+  process.env.LAB_HOSTS = `${A},${B},lab-one.test,lab-two.test,shop.lab-one.test`;
+  await Promise.all([(async () => run('Firefox', await wd.start('firefox', 4561)))(), (async () => run('WebKit', await wd.start('webkit', 4562)))(), (async () => { const b = await lab.launch(c, ['*.lab-one.test', '*.lab-two.test']), x = await b.newContext(), p = await x.newPage(); await run('Chrome', { version: b.version(), go: (u) => p.goto(u), sleep: (t) => p.waitForTimeout(t), js: (f) => p.evaluate(f), cookies: () => x.cookies(`https://${A}:${P}/`), quit: () => b.close() }); })()].map((p) => p.catch((e) => console.log('ERR', e.message.slice(0, 200)))));
+  console.log('claim'.padEnd(34), Object.entries(out).map(([k, v]) => `${k} ${v.v}`.padEnd(42)).join(''));
+  for (const [n, l] of Object.entries(NAMES)) console.log(n.padEnd(34), Object.values(out).map((o) => { const k = id(l), re = new RegExp(`${k}=`); const kept = re.test(o.same); return (kept ? `kept, in a page ${re.test(o.cross) ? 'YES' : 'no'}, POST ${re.test(o.post) ? 'YES' : 'no'}${n.includes('2 years') ? `, ${Math.round(((o.jar.find((j) => j.name === 'ce') || {}).expiry ?? (o.jar.find((j) => j.name === 'ce') || {}).expires) / 86400 - Date.now() / 864e5)} days` : ''}` : 'refused').padEnd(42); }).join(''));
+  if (process.env.DEBUG) console.log(JSON.stringify(seen).slice(0, 900));
+  srv.close(); process.exit(0); })();

@@ -1,0 +1,43 @@
+# The same commands that README.md gives, on every change.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  rules:
+    name: Rules, HTML and real Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: python3 build.py
+      - run: npm test
+      - run: npm run test:html
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:chrome
+  website:
+    name: The website in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: python3 build.py
+      - name: Start the website
+        run: |
+          npm run serve > /dev/null 2>&1 &
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:8765/index.html
+      - run: npm run test:site
