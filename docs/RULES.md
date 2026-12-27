@@ -27,7 +27,7 @@ This page lists every rule that can change a result. The rules are the same for 
 
 In Chrome, Ctrl+C on a selected row of the cookie table copies nothing. You can copy one cell after a double-click, or drag the mouse over a row and copy that. The copied row can stop in the middle of the last column, so `No` counts as `None`, `La` as `Lax` and `S` as `Strict`.
 
-If the text has no locks in it, the checker doesn't call them missing. For a login cookie it asks you to copy three columns by hand: `HttpOnly`, `Secure` and `SameSite`. You choose an answer for each one, also when the cell is empty. Until you do, the checker says nothing about the locks.
+If the text has no locks in it, the checker doesn't call them missing. For a login cookie you can add three columns by hand: `HttpOnly`, `Secure` and `SameSite`. This is optional, and the result comes without it. Every answer starts at "Not sure", and one answer is enough. The checker says which locks it checked, and says nothing about the others.
 
 ## What counts as a login cookie
 
