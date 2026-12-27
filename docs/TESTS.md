@@ -4,12 +4,12 @@ These are the results for the version of 27 December 2026.
 
 | Test | What it does | Result |
 | --- | --- | --- |
-| `test/engine.test.cjs` | Examples of every rule, and statements that must be true for any text, tried 20,000 times each with random input | 85 of 85 |
+| `test/engine.test.cjs` | Examples of every rule, and statements that must be true for any text, tried 20,000 times each with random input | 95 of 95 |
 | `test/chrome-diff.cjs 5000 27` | Makes up 5,000 `Set-Cookie` lines, many of them broken on purpose. Real Chromium 159 and the checker get the same bytes. Then it compares what each of them saved | 4,985 compared, 0 different answers. 15 cookies expired too fast to compare |
-| `test/mutate.cjs` | Breaks the rules in 384 small ways, one at a time, and runs the tests again. A good test must notice | 340 noticed (89%) |
-| `test/ui.cjs` | Uses the website like a person: types, pastes, copies, uses only the keyboard, goes offline, loses a file of the checker. It also pastes hostile text | 463 of 463 |
+| `test/mutate.cjs` | Breaks the rules in 502 small ways, one at a time, and runs the tests again. A good test must notice | 440 noticed (88%) |
+| `test/ui.cjs` | Uses the website like a person: types, pastes in many forms, copies, uses only the keyboard, goes offline, loses a file of the checker. It also pastes hostile text | 541 of 541 |
 | `test/safe.cjs` | Runs the website under strict security headers. Looks for code from other websites, for typed text that leaves the page, and for links that don't work | 363 of 363 |
-| `test/audit.cjs` | Opens the 7 pages on 8 screen sizes, in light and dark. Two of the pages are also opened full of results. It checks the layout, and runs axe for accessibility | 144 page loads, 0 problems |
+| `test/audit.cjs` | Opens the 7 pages on 8 screen sizes, in light and dark. Two of the pages are also opened full of results, and one with names and values copied by hand. It checks the layout, and runs axe for accessibility | 160 page loads, 0 problems |
 | `html-validate` | Checks that the HTML is valid | No errors |
 | `test/cross.cjs` | The website in Firefox 153 and in WebKitGTK 2.52 | 99 of 99 in each |
 | `test/slow.cjs` | A phone on slow 4G | First text after 1.8 seconds at most, the largest part after 2.3 seconds at most |
@@ -20,7 +20,7 @@ The first seven also run on GitHub for every change, except `mutate.cjs`. There,
 ## The limits
 
 - `chrome-diff.cjs` makes up its own lines. It can only find a mistake in something it thinks of.
-- 44 of the 384 small changes were not noticed. Some of them change nothing that a person could see, and some are places where a test is missing.
+- 62 of the 502 small changes were not noticed. Some of them change nothing that a person could see, and some are places where a test is missing.
 - axe finds only a part of all accessibility problems. Nobody who uses a screen reader has tested the website yet.
 - WebKitGTK is Safari's engine on Linux. It is not Safari.
 

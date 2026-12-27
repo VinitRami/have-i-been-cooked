@@ -2,8 +2,9 @@
 <div class="warnbox" id="broken" role="alert" hidden><b>The checker did not load</b><p>A part of this page is missing. Check your internet connection and reload the page. If you still see this, update your browser or <a href="contact.html#bug">tell me about it</a>.</p><button class="btn pri" type="button" id="again">Reload the page</button></div>
 <div class="bench" id="bench">
 <div class="give">
-<label for="src">Cookie name or Set-Cookie line</label>
-<textarea class="fi" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste or type here" aria-describedby="safe"></textarea>
+<label for="src">Cookie name</label>
+<p class="safe how lv" id="how"><span data-l="s">The name is enough. You can add the value after it, or paste a whole row from the F12 table.</span><span data-l="t">Or a name and value, rows from the DevTools table, Set-Cookie lines or a Cookie header.</span></p>
+<textarea class="fi" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste or type here" aria-describedby="how safe"></textarea>
 <div class="sug" id="sug" hidden></div>
 <div class="tools"><button type="button" id="hide" disabled>Hide the values</button><button type="button" id="clear" disabled>Clear</button></div>
 <p class="safe" id="safe">The check runs on this page. What you type is not sent or saved.</p>
@@ -24,8 +25,8 @@
 <div class="guide">
 <{H} class="gh">How to find a website's cookies</{H}>
 <div class="lv">
-<div data-l="s"><ol class="gs"><li><b>Open the website on a computer</b>Use Chrome, Edge or Brave. Phones don't show a website's cookies.</li><li><b>Press F12</b>On a Mac, press Option, Command and I together. Open <em>Application</em>, then <em>Cookies</em>, then click the website.</li><li><b>Copy a name</b>Copy any name from the first column and paste it in the box above.</li></ol>
-<p class="full"><b>To check the safety locks too</b>, open <em>Network</em> in the same window and reload the page. Click the first row and copy the lines that start with <em>set-cookie</em>.</p></div>
-<div data-l="t"><ul class="gs"><li><b>In a terminal</b><code>curl -sI https://example.com | grep -i set-cookie</code></li><li><b>In DevTools</b>Open Network, click the page's own request and find Response Headers. Copy the <code>set-cookie</code> lines. You can also find cookies set by a redirect or a login here.</li><li><b>In the console</b><code>document.cookie</code> gives only names and values. You can see the flags only in the response headers.</li></ul></div>
+<div data-l="s"><ol class="gs"><li><b>Open the website on a computer</b>Use Chrome, Edge or Brave. Phones don't show a website's cookies.</li><li><b>Press F12</b>On a Mac, press Option, Command and I together. Open <em>Application</em>, then <em>Cookies</em>, then click the website.</li><li><b>Copy a name</b>Double-click a name in the first column, copy it and paste it in the box above.</li></ol>
+<p class="full"><b>To check the safety locks too</b>, drag the mouse over the whole row, from the name to the <em>SameSite</em> column. Copy it and paste it in the box. If you paste only a login cookie's name, the checker asks you about the locks.</p></div>
+<div data-l="t"><ul class="gs"><li><b>In a terminal</b><code>curl -sI https://example.com | grep -i set-cookie</code></li><li><b>In DevTools</b>Open Network, click the page's own request and find Response Headers. Copy the <code>set-cookie</code> lines. You can also find cookies set by a redirect or a login here. Rows copied from Application, Cookies work too.</li><li><b>In the console</b><code>document.cookie</code> gives only names and values. The flags are in the response headers and in the cookie table.</li></ul></div>
 </div>
 </div>

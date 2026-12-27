@@ -1,6 +1,15 @@
 # Changes
 
-## 27 December 2026
+## 27 December 2026, second version
+
+- You can now paste a cookie the way you copy it from the F12 table: a name and a value with a space, a tab, a new line or nothing between them, several names at once, or a whole row. Before, the checker said "No cookie found".
+- If you paste only the value, the checker tells you that it needs the name.
+- A name and a value say nothing about the safety locks, so the checker no longer calls them missing. For a login cookie it shows a small form where you can copy them from the table.
+- Cookies that remember your answer to a cookie message, such as `OptanonConsent`, are now described that way. Before, the checker said that they protect the website.
+- New names: the cookies of the BBC, Chartbeat and Criteo. [docs/RULES.md](docs/RULES.md) has the sources.
+- "Hide the values" works for all these ways of pasting too.
+
+## 27 December 2026, first version
 
 The first version in this repository.
 

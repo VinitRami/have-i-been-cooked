@@ -96,7 +96,7 @@
 <p class="lv muted" style="font-size:18px;max-width:32em;align-self:end"><span data-l="s">There are six steps, and all of them happen on your device.</span><span data-l="t">All six steps run in the page. engine.js decides the result and cards.js writes the text.</span></p></div>
 <div class="flow">
 <ol class="steps">
-<li class="dev"><span class="dot">1</span><div><b>You paste</b><p class="lv"><span data-l="s">A cookie's name, or the whole line a website sent.</span><span data-l="t">Set-Cookie, a full response, a Cookie header or document.cookie.</span></p></div></li>
+<li class="dev"><span class="dot">1</span><div><b>You paste</b><p class="lv"><span data-l="s">A cookie's name, or its name and value.</span><span data-l="t">Set-Cookie, a full response, rows from the DevTools table, a Cookie header or document.cookie.</span></p></div></li>
 <li class="dev"><span class="dot">2</span><div><b>It reads the line</b><p class="lv"><span data-l="s">It splits the line into parts, like a browser does.</span><span data-l="t">With Chrome's parsing rules, prefixes, size limits and the 400-day cap.</span></p></div></li>
 <li class="dev"><span class="dot">3</span><div><b>It decodes the value</b><p class="lv"><span data-l="s">It turns coded text into normal words, then hides them.</span><span data-l="t">Percent, base64, JSON and JWT. The value is hidden on screen.</span></p></div></li>
 <li class="dev"><span class="dot">4</span><div><b>It checks a list</b><p class="lv"><span data-l="s">It looks for the name in a public list of more than 2,000 cookies.</span><span data-l="t">The Open Cookie Database has 2,287 entries, with exact names and prefixes.</span></p></div></li>
@@ -111,7 +111,7 @@
 <h2 id="h-log">What works now and what comes next</h2>
 <ol class="log">
 <li><span class="v">Now<small>On this website</small></span><ul>
-<li>The <a href="check.html">cookie checker</a>. You can paste a cookie's name, one line or a full response.</li>
+<li>The <a href="check.html">cookie checker</a>. You can paste a cookie's name, its row from the F12 table or a full response.</li>
 <li>A fixed version of the line, for people who run a website.</li>
 <li>A switch on every page between simple words and technical details.</li>
 </ul></li>
