@@ -48,6 +48,7 @@
 | **2. Read** | It splits the line into parts, with the same rules Chrome uses. |
 | **3. Check** | It looks at the safety locks and finds the name in a list of 2,287 cookies. |
 | **4. Answer** | You get the result, the reason and a fixed line to copy. |
+| **5. Keep it** | View the full report, or download it as a PDF. |
 
 </div>
 
@@ -101,7 +102,7 @@
 | :--- | :--- |
 | **While you type** | The page reads your cookie on your own device. It loads two lists from its own website, and your text is in neither request. |
 | **When you close the tab** | Your cookie is gone. It was not sent, saved or put in the page address. |
-| **When you copy the result** | The value of your cookie is left out. |
+| **When you copy the result or save the report** | The value of your cookie is left out. The report is a PDF that the page makes on your own device. |
 | **After that** | The website keeps two display settings and nothing else. There is no account, no ads, no cookies and no analytics. |
 
 </div>
@@ -122,8 +123,8 @@
 | Test | Result |
 | :--- | :--- |
 | The same made-up cookies in real Chrome and in the checker | 4,985 compared, **0 different answers** |
-| Security checks on the built website | 363 of 363 |
-| 7 pages on 8 screen sizes, light and dark | 160 page loads, 0 layout or accessibility problems |
+| Security checks on the built website | 375 of 375 |
+| 7 pages on 8 screen sizes, light and dark | 176 page loads, 0 layout or accessibility problems |
 
 </div>
 
@@ -201,7 +202,7 @@ It also decodes the value on your device (percent, base64, JSON and JWT) to see 
 | --- | --- |
 | `src/` | The 7 pages, the checker, the styles, the fonts and the pictures |
 | `test/` | The tests. [docs/TESTS.md](docs/TESTS.md) says what each one does |
-| `art/` | The Blender scripts that made the cookies and the photos on this page |
+| `art/` | The Blender scripts that made the cookies and the photos on this page, and the script that makes the fonts for the PDF report |
 | `docs/` | The rules, the tests and the pictures on this page |
 | `licenses/` | The licences of the work by other people |
 | `build.py` | Puts the shared header and footer into each page |

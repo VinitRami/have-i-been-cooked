@@ -7,11 +7,11 @@ These are the results for the version of 27 December 2026.
 | `test/engine.test.cjs` | Examples of every rule, and statements that must be true for any text, tried 20,000 times each with random input | 95 of 95 |
 | `test/chrome-diff.cjs 5000 27` | Makes up 5,000 `Set-Cookie` lines, many of them broken on purpose. Real Chromium 159 and the checker get the same bytes. Then it compares what each of them saved | 4,985 compared, 0 different answers. 15 cookies expired too fast to compare |
 | `test/mutate.cjs` | Breaks the rules in 502 small ways, one at a time, and runs the tests again. A good test must notice | 440 noticed (88%) |
-| `test/ui.cjs` | Uses the website like a person: types, pastes in many forms, copies, uses only the keyboard, goes offline, loses a file of the checker. It also pastes hostile text | 541 of 541 |
-| `test/safe.cjs` | Runs the website under strict security headers. Looks for code from other websites, for typed text that leaves the page, and for links that don't work | 363 of 363 |
-| `test/audit.cjs` | Opens the 7 pages on 8 screen sizes, in light and dark. Two of the pages are also opened full of results, and one with names and values copied by hand. It checks the layout, and runs axe for accessibility | 160 page loads, 0 problems |
+| `test/ui.cjs` | Uses the website like a person: types, pastes in many forms, copies, uses only the keyboard, goes offline, loses a file of the checker, opens the report and downloads it. It reads every line of the PDF back and looks for cookie values in it. It also pastes hostile text | 627 of 627 |
+| `test/safe.cjs` | Runs the website under strict security headers. Looks for code from other websites, for typed text that leaves the page, and for links that don't work | 375 of 375 |
+| `test/audit.cjs` | Opens the 7 pages on 8 screen sizes, in light and dark. Two of the pages are also opened full of results, one with names and values copied by hand, and one with the report open. It checks the layout, and runs axe for accessibility | 176 page loads, 0 problems |
 | `html-validate` | Checks that the HTML is valid | No errors |
-| `test/cross.cjs` | The website in Firefox 153 and in WebKitGTK 2.52 | 99 of 99 in each |
+| `test/cross.cjs` | The website in Firefox 153 and in WebKitGTK 2.52 | 102 of 102 in each |
 | `test/slow.cjs` | A phone on slow 4G | First text after 1.8 seconds at most, the largest part after 2.3 seconds at most |
 | `test/claims.cjs` | Tries what the website says about browsers in real browsers | It prints what each browser did, for a person to read |
 

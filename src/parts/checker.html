@@ -14,7 +14,7 @@
 <p class="verdict" id="verdict" style="color:var(--ink2)">Nothing to check yet.</p>
 <p class="vsum" id="vsum">Paste a cookie or type its name to see the result here.</p>
 <p class="tally" id="tally"></p>
-<button class="btn sec sm" type="button" id="copy" style="align-self:flex-start" hidden>Copy the result</button>
+<div class="acts" id="acts" hidden><button class="btn pri sm" type="button" id="view" aria-haspopup="dialog">View report</button><button class="btn sec sm" type="button" data-save>Download the report</button><button class="plain" type="button" id="copy">Copy the result</button></div>
 </div>
 <div class="also">
 <p class="safe">A login cookie works like a password. Press <em>Hide the values</em> before you share your screen.</p>
@@ -22,6 +22,7 @@
 </div>
 </div>
 <div class="cards" id="cards"></div>
+<dialog class="report" id="report" aria-label="Cookie report"><div class="rbar"><button class="btn sec sm" type="button" id="shut">Close</button><button class="btn pri sm" type="button" data-save>Download the report</button></div><div id="sheet"></div></dialog>
 <div class="guide">
 <{H} class="gh">How to find a website's cookies</{H}>
 <div class="lv">
