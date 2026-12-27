@@ -15,6 +15,6 @@
     "axe-core": "4.14.1",
     "fast-check": "5.0.1",
     "html-validate": "11.30.0",
-    "playwright": "1.63.0"
+    "playwright": "1.66.1"
   }
 }
