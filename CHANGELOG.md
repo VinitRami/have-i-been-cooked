@@ -6,6 +6,7 @@
 - If you gave only a name, the result has no line about the value.
 - The report is here. "View report" next to the result opens it on the same page, and "Download the report" saves it as a PDF. It says what you can do, what the website should change, and everything about each cookie. The values are left out, and the page makes the file on your own device.
 - An advertising or analytics cookie with a random value now says "A random ID" instead of "A random secret".
+- The photos in the README, and the picture you see when you share the link, show the two report buttons.
 
 ## 27 December 2026, second version
 

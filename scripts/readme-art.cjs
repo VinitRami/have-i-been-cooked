@@ -9,13 +9,13 @@ const LINE = 'Set-Cookie: auth_token=8f3kQ9zL2mN7pR4tV6xY1b; Domain=example.com;
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(R, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(R) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': TYPE[f.split('.').pop()] || 'application/octet-stream' }).end(fs.readFileSync(f)); });
   await new Promise((k) => srv.listen(0, '127.0.0.1', k)); const B = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
-  const shot = async (name, size, y = 0) => {
+  const shot = async (name, size, top) => {   // top: the part of the page that starts right under the header
     const phone = size.width < 500, c = await b.newContext({ viewport: size, deviceScaleFactor: phone ? 3 : 2, isMobile: phone, hasTouch: phone, colorScheme: 'light', reducedMotion: 'reduce' }), p = await c.newPage();
     if (phone) await (await c.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 54 } });
     await p.goto(`${B}out/check.html`, { waitUntil: 'networkidle' }); await p.fill('#src', LINE); await p.waitForTimeout(800);
-    await p.evaluate((y) => { document.activeElement.blur(); document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, y); }, y); await p.waitForTimeout(400);
+    await p.evaluate((q) => { document.activeElement.blur(); document.documentElement.style.scrollBehavior = 'auto'; if (q) scrollTo(0, document.querySelector(q).getBoundingClientRect().top + scrollY - document.querySelector('header').getBoundingClientRect().bottom); }, top); await p.waitForTimeout(400);
     await p.screenshot({ path: path.join(OUT, 'shots', name + '.png') }); await c.close(); };
-  if (ONLY === 'shots') { fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true }); const P = { width: 393, height: 852 }; await Promise.all([shot('phone-result', P, 508), shot('phone-reason', P, 1490), shot('laptop-check', { width: 1440, height: 900 })]); }
+  if (ONLY === 'shots') { fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true }); const P = { width: 393, height: 852 }; await Promise.all([shot('phone-result', P, '.get'), shot('phone-reason', P, '.fd li'), shot('laptop-check', { width: 1440, height: 900 })]); }
   const conv = await b.newPage(), webp = async (png) => Buffer.from(await conv.evaluate(async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', .9).split(',')[1]; }, png.toString('base64')), 'base64');
   const PH = path.join(OUT, 'photos'); fs.mkdirSync(PH, { recursive: true });
   for (const f of fs.readdirSync(PH).filter((f) => f.endsWith('.png'))) { fs.writeFileSync(path.join(PH, f.replace('.png', '.webp')), await webp(fs.readFileSync(path.join(PH, f)))); fs.unlinkSync(path.join(PH, f)); }
