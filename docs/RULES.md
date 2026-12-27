@@ -20,6 +20,33 @@ A cookie is a login cookie if both of these are true:
 
 Some names, such as `PHPSESSID`, are given by the software the website uses. They are often a login, but nobody can tell from the outside. For these, a missing lock is a medium problem.
 
+## Login cookies of websites I know
+
+A name such as `xs` doesn't look like a login, and the public list calls it marketing. So the checker has its own small table for the login cookies of well-known websites. The table is `LOGINS` in `src/engine.js`.
+
+| Website | Opens the account | Works only together with others |
+|---|---|---|
+| Facebook | `xs`, `m_user` | `c_user` |
+| Instagram | `sessionid` | `ds_user_id` |
+| TikTok | `sessionid`, `sessionid_ss`, `sid_tt`, `sid_guard` | `uid_tt` |
+| Google, YouTube | `__Secure-1PSID`, `__Secure-3PSID`, `LSID`, `__Host-1PLSID`, `__Host-3PLSID` | `SID`, `HSID`, `SSID`, `APISID`, `SAPISID`, `__Secure-1PAPISID`, `__Secure-3PAPISID`, `__Secure-1PSIDTS`, `__Secure-3PSIDTS` |
+| LinkedIn | `li_at`, `li_a` | `liap` |
+| X | `auth_token` | `ct0` |
+| Microsoft | `ESTSAUTH`, `ESTSAUTHPERSISTENT`, `MSPAuth`, `WLSSC` | `ESTSAUTHLIGHT` |
+| GitHub | `user_session`, `__Host-user_session_same_site` | |
+| Netflix | `NetflixId` | `SecureNetflixId` |
+| Spotify | `sp_dc` | `sp_key` |
+| Shopee | `SPC_EC`, `SPC_ST` | `SPC_U` |
+| Slack | `d` | |
+| Roblox | `.ROBLOSECURITY` | |
+
+- The name counts only on the website's own domain. A cookie called `xs` on another website is not a Facebook login.
+- If you type only a name, the checker says which website it belongs to. If other websites use the same name, it says that too.
+- A cookie in the last column gets no warning for a missing `HttpOnly`. Some websites let their own scripts read it on purpose.
+- A value shorter than 10 characters, such as `deleted`, is not a login.
+
+Not every website writes down what its cookies do. The rows for [Google](https://policies.google.com/technologies/cookies) (also [Chromium's code](https://github.com/chromium/chromium/blob/main/google_apis/gaia/oauth_multilogin_result_unittest.cc)), [Microsoft](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-web-browser-cookies), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-cookies), [Netflix](https://github.com/Netflix/msl/wiki/Netflix-ID-Cookies-User-Authentication), [Facebook](https://www.facebook.com/policies/cookies) and [Roblox](https://devforum.roblox.com/t/introducing-account-session-protection/2668306) use what the companies say themselves. The others come from the public list and from developers who work with these websites. Which column a cookie is in is my own reading of these sources.
+
 ## High and medium
 
 | Problem | When | Level |
@@ -53,4 +80,5 @@ The checker reads a line in the same way as Chrome. It says "Not saved" for exam
 - It sees only what you paste. It can't see the server, the other cookies of the website, or tokens in memory.
 - A long random value that is not a secret can look like one.
 - If a cookie is not on the list, the checker guesses from its name.
+- The table of login cookies has only some well-known websites, and a website can change its cookies at any time.
 - If you paste only a name, a `Cookie` header or a `document.cookie` string, the flags are not there. Then the checker can't tell if a lock is missing.

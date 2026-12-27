@@ -230,7 +230,7 @@ On Vercel, import this repository and press **Deploy**. `vercel.json` has the bu
 
 ```bash
 npm ci && npx playwright install chromium     # once
-npm test                # 78 tests of the rules, with random input
+npm test                # 85 tests of the rules, with random input
 npm run test:chrome     # gives the same cookies to real Chrome and to the checker
 npm run test:html       # valid HTML
 npm run serve &         # the next one needs the website running
