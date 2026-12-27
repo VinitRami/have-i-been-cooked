@@ -1,0 +1,181 @@
+<!--HEAD|Contact · Have I Been Cooked?|Contact Vinit Rami, who makes Have I Been Cooked?. Ask a question, report a bug or a security issue, or ask about your website's result.-->
+<style>
+.ct{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px 72px;padding-block:clamp(40px,6vw,80px) 96px;align-items:start}
+.ct h1{font-size:clamp(46px,6.4vw,88px);font-stretch:70%;line-height:.93}
+.ct .lede{font-size:clamp(18px,1.6vw,20px);margin-top:20px;max-width:28em}
+.ways{list-style:none;margin:36px 0 0;padding:0;border-top:1.5px solid var(--ink)}
+.ways li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:18px 0;border-bottom:1px solid var(--hair)}
+.ways b{font-size:18px;font-stretch:88%}
+.ways p{font-size:15px;color:var(--ink2)}
+.ways a.mail{font:500 15px var(--mono);overflow-wrap:anywhere}
+.card{position:relative;border-radius:24px;padding:6px;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--hair)}
+.card .core{border-radius:19px;background:var(--paper);padding:clamp(20px,3vw,36px);box-shadow:0 24px 50px -32px var(--shadow)}
+.card h2{font-size:clamp(26px,2.6vw,34px)}
+.card .sub{color:var(--ink2);font-size:15px;margin-top:6px}
+form{display:grid;gap:20px;margin-top:24px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.count{font:500 13px var(--mono);color:var(--ink3);text-align:right;margin-top:-2px}
+.count.over{color:var(--cook)}
+.notice{display:flex;gap:12px;padding:14px 16px;border-radius:12px;font-size:14.5px;background:var(--sunk);color:var(--ink)}
+.notice svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--ink2)}
+.notice.sec{background:var(--cooksoft)}.notice.sec svg{color:var(--cook)}
+.notice[hidden]{display:none}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;cursor:pointer}
+.check input{appearance:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid var(--ink2);border-radius:6px;background:var(--paper);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.check input::after{content:"";width:11px;height:6px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .2s var(--spring)}
+.check input:checked{background:var(--ink);border-color:var(--ink)}.check input:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.check input[aria-invalid=true]{border-color:var(--cook)}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.send{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.send .btn{min-width:200px}
+.send .btn[aria-busy=true]{opacity:.7;pointer-events:none}
+.send small{font-size:13.5px;color:var(--ink2)}
+.done{display:none;text-align:left}
+.sent .done{display:block}.sent form,.sent .card h2,.sent .card .sub{display:none}
+.done .tick{width:56px;height:56px;border-radius:50%;background:var(--rawsoft);color:var(--raw);display:grid;place-items:center;margin-bottom:18px}
+.done .tick svg{width:28px;height:28px}
+.done .tick path{stroke-dasharray:30;stroke-dashoffset:30;animation:drawtick .6s .15s var(--ease) forwards}
+@keyframes drawtick{to{stroke-dashoffset:0}}
+.done h2{font-size:clamp(28px,3vw,38px)}
+.done p{color:var(--ink2);margin-top:10px;max-width:30em}
+.done pre{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--sunk);font:400 13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.to{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:var(--ink)!important}.to b{font:600 16px var(--mono);overflow-wrap:anywhere}
+.done .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media (max-width:960px){.ct{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}.send .btn{width:100%}}
+</style>
+</head>
+<body data-nolevel>
+<!--HEADER|contact-->
+<main id="main">
+<div class="wrap ct">
+<div>
+<h1>Contact me</h1>
+<p class="lede">I make Have I Been Cooked? on my own. I read every message and answer most of them in a few days.</p>
+<ul class="ways">
+<li><b>Email</b><a class="mail" href="mailto:ramivinit@gmail.com">ramivinit@gmail.com</a><p>You can write about anything. Please put the topic in the subject line.</p></li>
+<li><b>A security issue</b><p>If you find a way this website could leak what someone types, choose <em>A security issue</em> in the form or email me with "Security" in the subject. Please don't post it in public until it is fixed. I will credit you if you want.</p></li>
+<li><b>Your website's result</b><p>If you run a website and think its result is wrong, tell me the website and the cookie. If a rule is too strict, I will change it for everyone.</p></li>
+<li><b>Never send cookie values</b><p>I will never ask for your cookies, tokens or passwords. If someone does, it is not me. <a href="faq.html#q-share">Read why</a>.</p></li>
+</ul>
+</div>
+
+<div class="card" id="card">
+<div class="core">
+<h2>Write your message</h2>
+<p class="sub">Please fill in every field that is not marked optional.</p>
+<!-- data-endpoint: set to the API route when the backend exists. Empty: the message opens in the visitor's email app. -->
+<form id="form" novalidate data-endpoint="" data-to="ramivinit@gmail.com">
+<div class="field"><label for="topic">What is it about?</label>
+<select class="fi" id="topic" name="topic">
+<option value="question">A question</option><option value="bug">A bug</option><option value="security">A security issue</option>
+<option value="owner">My website's result</option><option value="privacy">A privacy request</option><option value="press">Press</option><option value="other">Something else</option>
+</select></div>
+<p class="notice sec" id="secnote" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8v5M12 16.5v.5" stroke-linecap="round"/></svg><span>Tell me what you found and how I can see it myself. Please keep it private until it is fixed.</span></p>
+<div class="row2">
+<div class="field"><label for="name">Your name</label><input type="text" class="fi" id="name" name="name" autocomplete="name" maxlength="80" aria-describedby="name-err"><p class="err" id="name-err"></p></div>
+<div class="field"><label for="email">Your email</label><input class="fi" id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" aria-describedby="email-err"><p class="err" id="email-err"></p></div>
+</div>
+<div class="field" id="sitefield" hidden><label for="site">The website <span class="muted" style="font-weight:500">(optional)</span></label><input type="text" class="fi" id="site" name="site" inputmode="url" placeholder="example.com" maxlength="200"></div>
+<div class="field"><label for="msg">Your message</label><textarea class="fi" id="msg" name="message" maxlength="2000" aria-describedby="msg-hint msg-err"></textarea>
+<p class="count" id="msg-count" aria-hidden="true">0 / 2000</p><p class="hint vh" id="msg-hint">Up to 2000 characters.</p><p class="err" id="msg-err"></p></div>
+<p class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5" stroke-linecap="round"/></svg><span>Please don't paste cookie values, tokens or passwords. The text from <em>Copy the result</em> is safe because it leaves them out.</span></p>
+<label class="hp" aria-hidden="true">Leave this empty<input type="text" tabindex="-1" name="company" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="ok" aria-describedby="ok-err"><span>Use my name and email only to answer this message, as the <a href="privacy.html#write">privacy policy</a> says.</span></label>
+<p class="err" id="ok-err" style="margin-top:-12px"></p>
+<div class="send"><button class="btn pri" type="submit" id="go">Get it ready to send <span class="ar" aria-hidden="true">→</span></button><small id="how">You will send it from your own email, so you keep a copy.</small></div>
+</form>
+<div class="done" id="done" tabindex="-1">
+<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<h2 id="done-h">Your message is ready</h2>
+<p id="done-p">It is not sent yet. Copy the message, paste it in an email and send it to the address below.</p>
+<p class="to"><b>ramivinit@gmail.com</b><button type="button" class="btn sec sm" id="cpto">Copy the address</button></p>
+<pre id="done-msg" tabindex="0" aria-label="Your message"></pre>
+<div class="acts"><button class="btn pri sm" type="button" id="cp">Copy the message</button><a class="btn sec sm" id="again-mail" href="mailto:ramivinit@gmail.com">Open in my email app</a><button class="btn sm" type="button" id="again" style="box-shadow:none">Write another</button></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!--FOOTER-->
+<script>
+{
+const form = document.getElementById('form'), card = document.getElementById('card');
+const f = (id) => document.getElementById(id);
+const topic = f('topic'), msg = f('msg');
+const NAMES = { question: 'Question', bug: 'Bug report', security: 'Security', owner: 'Website result', privacy: 'Privacy request', press: 'Press', other: 'Message' };
+const fromHash = () => { const t = location.hash.slice(1); if (Object.hasOwn(NAMES, t)) { topic.value = t; return true; } return false; };
+fromHash();
+const syncTopic = () => { f('secnote').hidden = topic.value !== 'security'; f('sitefield').hidden = topic.value !== 'owner'; };
+topic.addEventListener('change', syncTopic); syncTopic();
+addEventListener('hashchange', () => { if (fromHash()) syncTopic(); });
+msg.addEventListener('input', () => { const n = msg.value.length; f('msg-count').textContent = `${n} / 2000`; f('msg-count').classList.toggle('over', n >= 2000); });
+
+/* checks run when you leave a field, and again on send */
+const rules = {
+  name: () => f('name').value.trim().length >= 2 || 'Please write your name.',
+  email: () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f('email').value.trim()) || 'This email address doesn\'t look complete.',
+  msg: () => {
+    const v = msg.value.trim();
+    if (v.length < 10) return 'Please write at least 10 characters.';
+    if (/\beyJ[\w-]{10,}\.[\w-]{10,}\./.test(v) || /\b[A-Za-z0-9_-]{40,}\b/.test(v)) return 'Your message may have a token or a cookie value in it. Please remove it.';
+    return true;
+  },
+  ok: () => f('ok').checked || 'Please tick this box so I can reply.',
+};
+const check = (k) => {
+  const r = rules[k](), el = f(k), err = f(`${k}-err`);
+  el.setAttribute('aria-invalid', String(r !== true));
+  err.textContent = r === true ? '' : r;
+  return r === true;
+};
+['name', 'email', 'msg'].forEach((k) => f(k).addEventListener('blur', () => { if (f(k).value) check(k); }));
+['name', 'email', 'msg'].forEach((k) => f(k).addEventListener('input', () => { if (f(k).getAttribute('aria-invalid') === 'true') check(k); }));
+f('ok').addEventListener('change', () => check('ok'));
+
+const compose = () => {
+  const site = topic.value === 'owner' && f('site').value.trim() ? `\nWebsite: ${f('site').value.trim()}` : '';
+  return { subject: `${NAMES[topic.value]} · Have I Been Cooked?`, body: `${msg.value.trim()}\n\n${f('name').value.trim()}\n${f('email').value.trim()}${site}` };
+};
+/* a click, not a form submission: some frames that show this page refuse to submit forms at all */
+const send = async () => {
+  if (form.company.value) return; // a bot filled the hidden field
+  const bad = ['name', 'email', 'msg', 'ok'].filter((k) => !check(k));
+  if (bad.length) { f(bad[0]).focus(); return; }
+  const go = f('go'); go.setAttribute('aria-busy', 'true');
+  const { subject, body } = compose();
+  const endpoint = form.dataset.endpoint; // set this to the API route once there is one
+  if (endpoint) {
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: topic.value, name: f('name').value.trim(), email: f('email').value.trim(), site: f('site').value.trim(), message: msg.value.trim() }) });
+      if (!res.ok) throw new Error(res.status);
+      f('done-h').textContent = 'Message sent'; f('done-p').textContent = 'Thank you. I will reply to the email address you gave.';
+    } catch {
+      go.removeAttribute('aria-busy');
+      f('msg-err').textContent = 'The message was not sent. Check your connection and try again, or email ramivinit@gmail.com.';
+      return;
+    }
+  } else {
+    const href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    f('again-mail').href = href;
+  }
+  f('done-msg').textContent = `Subject: ${subject}\n\n${body}`;
+  go.removeAttribute('aria-busy');
+  card.classList.add('sent');
+  f('done').focus();
+};
+f('go').addEventListener('click', (e) => { e.preventDefault(); send(); });
+form.addEventListener('submit', (e) => e.preventDefault());
+const put = async (text, btn, el) => {
+  const was = btn.dataset.was || (btn.dataset.was = btn.textContent);
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch { const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); btn.textContent = document.execCommand('copy') ? 'Copied' : 'Selected. Now copy it'; }
+  setTimeout(() => { btn.textContent = was; }, 2400);
+};
+f('cp').addEventListener('click', () => put(f('done-msg').textContent, f('cp'), f('done-msg')));
+f('cpto').addEventListener('click', () => put(form.dataset.to, f('cpto'), document.querySelector('.to b')));
+f('again').addEventListener('click', () => { form.reset(); syncTopic(); f('msg-count').textContent = '0 / 2000'; card.classList.remove('sent'); f('topic').focus(); });
+}
+</script>
+</body>
+</html>

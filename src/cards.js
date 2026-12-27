@@ -1,0 +1,106 @@
+/* Have I Been Cooked? · the words and the card for one cookie. The website's checker and the extension both use this file,
+   so they can never disagree. Everything that came from outside is escaped before it becomes markup. */
+const Cards = (() => {
+const T = () => (document.documentElement.dataset.level === 't' ? 1 : 0), L = (p) => (Array.isArray(p) ? p[T()] : p);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const cut = (s, n) => ([...s].length > n ? `${[...s].slice(0, n).join('')}…` : s);
+const plural = (n, a, b = `${a}s`) => `${n.toLocaleString('en-IN')} ${n === 1 ? a : b}`;
+/* why the browser refuses a cookie */
+const WHY = {
+  control: ['It has a hidden character that browsers don\'t allow.', 'There is a control character or a tab inside a name, value or attribute.'],
+  empty: ['It has no name and no value, so there is nothing to save.', 'The name and the value are both empty.'],
+  size: ['It is too big. A cookie can hold about 4,000 characters.', 'The name and value together are over 4,096 bytes.'],
+  'nameless-equals': ['It has no name, so the browser could mix it up with another cookie.', 'The name is empty and the value has a "=", so it would read back as a different cookie.'],
+  'nameless-prefix': ['It has no name, but its value looks like the name of a protected cookie.', 'The name is empty and the value starts like a __Host- or __Secure- prefix.'],
+  suffix: ['It asks to be shared with every website that has the same ending, like .co.in. Browsers never allow that.', 'Domain is a public suffix.'],
+  domain: ['One website sent it, but it names a different website.', 'Domain does not match the host that sent it.'],
+  'secure-on-http': ['It needs a secure connection, but this website doesn\'t have one.', 'Secure was set from an http:// origin.'],
+  'prefix-secure': ['Its name says it is protected, but the Secure lock is missing.', '__Secure- needs Secure.'],
+  'prefix-host': ['Its name says it belongs to one exact address, but the rest of the line doesn\'t match that.', '__Host- needs Secure, Path=/ and no Domain.'],
+  'prefix-http': ['Its name says code on the page can\'t touch it, but the locks for that are missing.', '__Http- and __Host-Http- need Secure and HttpOnly, set by the server.'],
+  'none-insecure': ['It asks to work on other websites too. That is allowed only with the Secure lock.', 'SameSite=None needs Secure.'],
+  'partitioned-insecure': ['It asks to be kept separately for each website. That needs the Secure lock.', 'Partitioned needs Secure.'],
+  'script-httponly': ['Code on the page tried to set a lock that only the server can set.', 'HttpOnly can\'t be set through document.cookie.'],
+};
+const SEV = { high: ['Fix this', 'High'], medium: ['Be careful', 'Medium'], info: ['Good to know', 'Info'] };
+const PURPOSE = { login: 'Login', security: 'Security', functional: 'Makes the site work', preferences: 'Your choices', analytics: 'Analytics', marketing: 'Advertising', unknown: 'Purpose unknown' };
+const ABOUT = {
+  login: ['It keeps you logged in. Anyone who has a copy can use your account without your password.', 'A login credential. Anyone who has it is logged in.'],
+  security: ['It protects the website and its forms from misuse.', 'Anti-forgery or bot protection.'], functional: ['The website needs it to work properly.', 'It stores state the website needs.'],
+  preferences: ['It remembers something you chose, like your language.', 'A stored preference.'], analytics: ['It counts visits and page views.', 'An ID used to measure visits.'], marketing: ['It lets an ad company recognise you.', 'An ID used for marketing.'],
+  unknown: ['It is not on the public list of known cookies, and the name doesn\'t say what it does.', 'It is not in the Open Cookie Database, and its name and value don\'t match a known pattern.'],
+};
+const STEPS = {
+  marketing: [['When the website shows its cookie message, say no to advertising cookies.', 'You can also block them in Chrome. Go to Settings, Privacy and security, Third-party cookies.', 'It is safe to delete. It will come back on your next visit unless you do one of the two things above.'], ['Set it only after the visitor agrees.', 'If it comes from an embed, ask the vendor for a Partitioned version.', 'First-party cookies like _fbp still work when third-party cookies are blocked. Only consent stops them.']],
+  analytics: [['It is mostly harmless. If you don\'t want to be counted, say no to analytics in the cookie message.', 'It is safe to delete. The website will count you as a new visitor.'], ['It usually needs consent in the EU and UK.', 'It often asks for two years. Chrome and most other browsers keep it for a much shorter time.']],
+  login: [['Never send this cookie to anyone, even if they say they are from support. It works like your password.', 'Log out when you finish on a shared computer. That should end the login.', 'If you delete it, you are logged out. Nothing else changes.'], ['Always use HttpOnly, Secure and SameSite=Lax or Strict.', 'Use the __Host-Http- prefix if you can. Chrome 140 and Firefox 143 enforce it, and Safari ignores it.', 'You can also tie it to the device with DBSC (Chrome 145 on Windows, 147 on macOS).']],
+  security: [['Don\'t delete it. It protects you.', 'If you do delete it, a form may ask you to try again.'], ['Scripts must be able to read a double-submit CSRF token, so that is normal here.', 'Give it a short lifetime and tie it to the session.']],
+  functional: [['You can leave it. If you delete it, the website may forget things like your shopping cart.'], ['Don\'t put readable data in the value. Use HttpOnly unless a script needs to read it.']],
+  preferences: [['You can leave it. If you delete it, the website will ask you again.'], ['It holds no secret. Keep it small, because the browser sends it with every request.']],
+  unknown: [['An unknown name is not a bad sign. Most websites use their own names.', 'To check it fully, paste the whole Set-Cookie line.', 'If you are not sure, delete the website\'s data. The worst that can happen is that you have to log in again.'], ['Paste the full Set-Cookie line to check the flags and the value.', 'If this is your cookie, write down what it is for and how long it lasts.']],
+};
+/* what each part of the line means */
+const piece = (a, c) => {
+  if (a.state === 'overridden') return ['Not used. A later part of the line replaces it.', 'Not used. The last one of the same kind wins, and Max-Age beats Expires.'];
+  if (a.state === 'invalid') return a.k === 'samesite' ? ['The browser doesn\'t know this word, so it acts as if SameSite was not there.', 'Unknown value, so it counts as not set. Only Chromium browsers then use Lax.'] : ['The browser can\'t read this part, so it skips it.', a.k === 'path' ? 'It doesn\'t start with "/", so the default path is used.' : 'The browser can\'t parse this value and ignores it.'];
+  if (a.state === 'ignored') return a.k === 'domain' ? ['It changes nothing here.', 'It has no effect. The cookie stays host-only.'] : ['It is too long, so the browser skips it.', 'The attribute value is over 1,024 bytes, so it is ignored.'];
+  if (a.state === 'unknown') return ['Browsers don\'t know this part, so they skip it.', 'Browsers ignore this unknown attribute.'];
+  return {
+    secure: ['The browser sends it only over a secure connection.', 'Sent over HTTPS only.'], httponly: ['Code on the page can\'t read it.', 'Hidden from document.cookie and the Cookie Store API.'],
+    samesite: { Lax: ['Other websites can\'t use it in the background.', 'From other sites, sent only on top-level GET navigation.'], Strict: ['The browser doesn\'t send it when you come from another website.', 'Sent only with requests from the same site.'], None: ['The browser sends it even when another website asks for it.', 'Sent with all cross-site requests. Needs Secure.'] }[c.sameSite],
+    path: a.val === '/' ? ['Used on every page of the website.', 'Every path.'] : [`Used only on pages under ${a.val}`, `Paths that start with ${a.val}. This is not a security boundary.`],
+    domain: ['Shared with every address under this one.', 'Not host-only. All subdomains get it.'],
+    'max-age': [`It stays ${Cooked.human(c.life)}.`, `${a.val} seconds${c.capped ? ', cut to 400 days' : ''}.`], expires: [`It stays ${Cooked.human(c.life)}.`, `Expires in ${Cooked.human(c.asked)}${c.capped ? ', cut to 400 days' : ''}.`],
+    partitioned: ['Kept separately for each website, so it can\'t track you from one to another.', 'CHIPS. Stored separately for each top-level site. Chrome 114, Firefox 141, Safari 26.2.'], priority: ['It tells the browser which cookies to delete first when there are too many.', 'Chromium only. It decides which cookies are evicted first.'],
+  }[a.k];
+};
+
+const inValue = (r) => {
+  const i = r.inside, c = r.cookie;
+  if (!c.value) return ['Empty', 'Empty'];
+  if (i.placeholder) return ['Hidden', 'Placeholder'];
+  if (i.email) return [`Your email, ${Cooked.maskEmail(i.email)}`, `Email, ${Cooked.maskEmail(i.email)}`];
+  if (i.phone) return ['A phone number', 'Phone number'];
+  if (i.format === 'jwt') return ['A login token (JWT)', `JWT: ${i.claims.join(', ')}`];
+  if (i.secret) return ['A random secret', `High-entropy, ${c.value.length} characters`];
+  return i.format === 'json' ? ['A small list of settings', 'JSON'] : i.format === 'base64' ? ['Encoded text', 'Base64 text'] : ['Plain text, no secret', `Plain, ${c.value.length} characters`];
+};
+/** opts.live: the cookie came from the browser itself, so there is no line to explain or refuse */
+const card = (r, i, opts = {}) => {
+  const c = r.cookie, name = c.name || 'No name', m = Cooked.mend(r), t = T();
+  const facts = c.keep && [
+    [t ? 'Lifetime' : 'Stays for', c.known ? cap(Cooked.human(c.life)) : 'Not shown here'],
+    [t ? 'Scope' : 'Sent to', !c.known ? 'Not shown here' : c.hostOnly ? (t ? 'Host-only' : 'This one address') : (t ? `*.${c.domain}` : `All of ${c.domain}`)],
+    [t ? 'Cross-site' : 'Works from other sites', !c.known ? 'Not shown here' : c.partitioned ? 'Kept separate per site' : c.sameSite === 'None' ? 'Yes, always' : c.sameSite === 'Strict' ? 'Never' : c.sameSite === 'Lax' ? 'Only when you click a link' : (t ? 'Unset: Lax in Chromium only' : 'Depends on the browser')],
+    [t ? 'Value' : 'What\'s inside', L(inValue(r))],
+  ];
+  const keep = !c.known ? ['na', ['Only the name and value can be seen here', 'Name and value only'], ['This text doesn\'t include the safety locks. Paste the Set-Cookie line to check them.', 'A Cookie header and document.cookie don\'t include flags. Paste the Set-Cookie line for the full check.']]
+    : !c.keep ? ['no', ['The browser refuses this cookie', `Refused: ${c.why}`], WHY[c.why]]
+      : c.deletes ? ['na', ['This deletes the cookie', 'Deletion'], ['Its end date has passed, so the browser removes it. Websites do this when you log out.', 'The expiry is in the past, so the browser removes any stored cookie with the same name, domain and path.']]
+        : ['', ['The browser saves this cookie', 'Accepted'], ['', c.script ? 'Set by script, so it can never be HttpOnly.' : `Stored as ${c.hostOnly ? 'a host-only' : 'a domain'} cookie.${c.prefix ? ` The ${c.prefix} prefix is valid.` : ''}`]];
+  const missing = c.keep && c.known && r.login ? [!c.httpOnly && !c.script && ['HttpOnly', ['Missing. Any code on the page can read the login.', 'Missing. Scripts can read it.']], !c.secure && ['Secure', ['Missing. It can be sent over an unprotected connection.', 'Missing. It is also sent over http://.']], !c.sameSite && ['SameSite', ['Missing. Chrome, Edge and Brave use a safe setting on their own. Firefox and Safari don\'t.', 'Missing. Chromium 80+ uses Lax. Firefox and Safari have no such default.']]].filter(Boolean) : [];
+  return `<article class="c" aria-labelledby="c${i}"><header><${opts.live ? 'h3' : 'h2'} class="cn" id="c${i}">${esc(cut(name, 80))}</${opts.live ? 'h3' : 'h2'}><span class="tag">${esc(r.row && r.purpose !== 'login' ? `${PURPOSE[r.purpose]} · ${r.row.platform}` : PURPOSE[r.purpose])}</span></header>
+    <p class="what">${esc(r.row && r.purpose !== 'login' && r.row.text ? (t ? `${r.row.text} (Open Cookie Database)` : L(ABOUT[r.purpose])) : L(ABOUT[r.purpose]))}</p>
+    ${opts.live ? '' : `<div class="keep ${keep[0]}"><b>${esc(L(keep[1]))}</b>${esc(L(keep[2]))}</div>`}
+    ${facts ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\./g, '.<wbr>')}</dd></div>`).join('')}</dl>` : ''}
+    ${r.findings.length ? `<ul class="fd">${r.findings.map((f) => `<li><h3><span class="tag ${f.sev}">${esc(L(SEV[f.sev]))}</span>${esc(L(f.t))}</h3><p>${esc(L(f.d))}</p>${f.fix ? `<p class="do">${esc(L(f.fix))}</p>` : ''}</li>`).join('')}</ul>` : ''}
+    ${m ? `<div class="mend"><header><h3>${t ? 'Fixed header' : 'The fixed line'}</h3><span class="diff">${m.changes.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span><button type="button" data-copy="${esc(m.line)}">Copy</button></header><pre>${esc(m.line)}</pre><p>${t ? 'Put your own value back in. Test it on a staging site first.' : 'This is for the person who runs the website. The value is left out.'}</p></div>` : ''}
+    ${opts.extra ? opts.extra(r, i) : ''}
+    ${!opts.live && c.known && (c.attrs.length || missing.length) ? `<details class="pieces" ${t ? 'open' : ''}><summary>What each part means<span class="pl" aria-hidden="true"></span></summary><ul class="pc">
+      <li><code>${esc(cut(name, 60))}=${esc(Cooked.mask(c.value))}</code><p>${esc(L(['The name and the value. The value is hidden here.', `Name and value. The value is hidden and has ${c.value.length} characters.`]))}</p></li>
+      ${c.attrs.slice(0, 40).map((a) => `<li class="${a.state === 'ok' ? '' : 'dead'}"><code>${esc(cut(a.key + (a.val ? `=${a.val}` : ''), 90))}</code><p>${esc(L(piece(a, c)))}</p></li>`).join('')}
+      ${c.attrs.length > 40 ? `<li><p>And ${(c.attrs.length - 40).toLocaleString('en-IN')} more parts like these.</p></li>` : ''}
+      ${missing.map(([k, p]) => `<li class="gone"><code>${k}</code><p>${esc(L(p))}</p></li>`).join('')}</ul></details>` : ''}</article>`;
+};
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const nameCard = (name, rows) => {
+  const row = Cooked.lookup(name, rows), probe = Cooked.parseSetCookie(`${name}=<value>`), is = Cooked.classify(probe, Cooked.inspect('<value>'), row), t = T();
+  const p = is.purpose === 'functional' && !row ? 'unknown' : is.purpose;
+  const title = { marketing: `${row?.platform} can use it to track you.`, analytics: 'It counts your visits.', login: 'It probably keeps you logged in.', security: 'It protects the website.', preferences: 'It remembers your choice.', functional: 'It helps the website work.', unknown: 'This cookie is not on the list.' }[p];
+  return { p, row, title, html: `<article class="c"><header><h2 class="cn">${esc(cut(name, 80))}</h2><span class="tag">${esc(row && p !== 'login' ? `${PURPOSE[p]} · ${row.platform}` : PURPOSE[p])}</span></header>
+    <p class="what">${esc(L(ABOUT[p]))}${row && row.text && p !== 'login' ? ` ${esc(t ? `Database entry: ${row.text}` : '')}` : ''}${row && row.anyone && p !== 'login' ? ` This is what it does on ${esc(row.home.split(' ')[0])}. Other websites may use the same name for something else.` : ''}</p>
+    ${row && p !== 'login' ? `<dl class="facts"><div><dt>Set by</dt><dd>${esc(row.platform)}</dd></div><div><dt>${t ? 'Declared lifetime' : 'Usually stays'}</dt><dd>${esc(row.kept || 'Not stated')}</dd></div><div><dt>${t ? 'Match' : 'Kind'}</dt><dd>${esc(t ? (row.wildcard ? `Prefix ${row.name}*` : 'Exact name') : row.category)}</dd></div></dl>` : ''}
+    <ol class="steps">${STEPS[p][t].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></article>` };
+};
+return { T, L, esc, cut, cap, plural, WHY, SEV, PURPOSE, ABOUT, STEPS, card, nameCard };
+})();

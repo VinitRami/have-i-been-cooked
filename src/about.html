@@ -1,0 +1,144 @@
+<!--HEAD|About · Have I Been Cooked?|Why I made Have I Been Cooked?, the rules I follow, how a check works and who I am.-->
+<style>
+.ah{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px 64px;align-items:end;padding-block:clamp(40px,6vw,80px) clamp(32px,4vw,56px)}
+.ah h1{font-size:clamp(46px,6.6vw,92px);font-stretch:70%;line-height:.93}
+.ah .lede{font-size:clamp(18px,1.7vw,21px);margin-top:22px;max-width:30em}
+.ah figure{margin:0;position:relative}
+.ah figure img{width:100%;aspect-ratio:1;object-fit:contain;margin:-10% 0 -8%}
+.ah figcaption{font-size:13.5px;color:var(--ink2);border-top:1px solid var(--hair);padding-top:10px}
+.blk{padding-block:clamp(56px,7vw,96px)}
+/* the rule between sections starts and ends where the text does */
+.ah,.blk{position:relative}.ah::after,.blk:not(.maker)::after{content:"";position:absolute;left:var(--padl);right:var(--padr);bottom:0;height:1px;background:var(--hair)}
+.two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px 64px}
+.story p{font-size:clamp(18px,1.55vw,20px);max-width:34em}
+.story p+p{margin-top:18px}
+.story .sig{font:500 14px var(--mono);color:var(--ink2);margin-top:26px}
+.pr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1.5px solid var(--ink)}
+.pr li{padding:26px 28px 28px 0;border-bottom:1px solid var(--hair)}
+.pr li:nth-child(odd){border-right:1px solid var(--hair)}
+.pr li:nth-child(even){padding-left:28px}
+.pr b{display:block;font-size:clamp(22px,2.2vw,28px);font-stretch:80%;line-height:1.1;margin:12px 0 8px;font-weight:800}
+.pr p{color:var(--ink2);font-size:16px;max-width:30em}
+
+/* the pipeline: what happens between your click and the verdict */
+.flow{position:relative;margin-top:40px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;position:relative}
+.steps li{position:relative}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:24px;right:-38px;top:23px;height:1.5px;background:var(--ink)}
+.steps .dot{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:1.5px solid var(--ink);font:600 14px var(--mono);margin-bottom:16px}
+.steps li.dev .dot{background:var(--ink);color:var(--bg)}
+.steps b{display:block;font-size:18px;font-stretch:86%;line-height:1.15}
+.steps p{font-size:14.5px;color:var(--ink2);margin-top:6px}
+.brace{display:grid;margin-top:26px}
+.brace div{position:relative;border:1.5px solid var(--ink);border-top:0;height:16px;border-radius:0 0 10px 10px}
+.brace span{justify-self:center;font:600 13px var(--mono);margin-top:10px;display:flex;gap:8px;align-items:center}
+.brace span svg{width:16px;height:16px}
+.log{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.log>li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--hair)}
+.log .v{font:600 15px var(--mono)}.log .v small{display:block;font:500 13px var(--mono);color:var(--ink2);margin-top:4px}
+.log ul{margin:0;padding-left:1.1em;display:grid;gap:6px;font-size:15.5px}
+.log .later{color:var(--ink2)}
+.maker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:start}
+.maker h2{font-size:clamp(34px,4vw,52px)}
+.maker p{font-size:17.5px;max-width:32em;margin-top:16px}
+.proj{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.proj a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:18px 0;border-bottom:1px solid var(--hair);text-decoration:none;align-items:center}
+.proj b{font-size:20px;font-stretch:86%}
+.proj span{font-size:15px;color:var(--ink2);grid-column:1}
+.proj .ar{grid-row:1/3;grid-column:2;font-size:20px;transition:transform .3s var(--ease)}
+.proj a:hover .ar{transform:translate(3px,-3px)}
+@media (max-width:960px){
+  .ah,.two,.maker{grid-template-columns:minmax(0,1fr)}
+  .ah figure{max-width:420px}
+  .steps{grid-template-columns:minmax(0,1fr);gap:0}
+  .steps li:not(:last-child)::before{left:23px;right:auto;top:24px;bottom:-24px;width:1.5px;height:auto}
+  .steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 18px;padding-bottom:22px}
+  .steps .dot{grid-row:1/3;margin:0}
+  .brace{display:none}
+}
+@media (max-width:640px){
+  .pr{grid-template-columns:minmax(0,1fr)}.pr li:nth-child(odd){border-right:0}.pr li:nth-child(even){padding-left:0}
+  .log>li{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<!--HEADER|about-->
+<main id="main">
+<div class="wrap ah">
+<div><h1>Why I made this cookie checker</h1>
+<p class="lede">Websites save cookies in your browser, and most people never look at them. Give Have I Been Cooked? one of those cookies and it tells you what the cookie is for and if the website is careful with your data.</p></div>
+<figure><img src="img/cookie-toasted-br.webp" srcset="img/cookie-toasted-br-600.webp 600w, img/cookie-toasted-br-840.webp 840w, img/cookie-toasted-br.webp 1200w" sizes="(max-width:960px) 420px, 520px" width="1200" height="1200" alt="A golden chocolate chip cookie, lit from the lower right." loading="eager" decoding="async"><figcaption>The cookie pictures on this website were made in Blender, a free 3D program.</figcaption></figure>
+</div>
+
+<section class="wrap blk two" aria-labelledby="h-why">
+<h2 id="h-why">The reason</h2>
+<div class="story">
+<p>Most people don't know what a website saves about them. You can see part of the answer in its cookies. Some websites keep your login where any script can copy it, and some save your email address in plain text. Many also let ad companies add cookies of their own.</p>
+<p>There are tools that show cookies, but they are made for developers. They give you a long list of names like <code>_ga_X2K9QW</code> and don't explain them. I wanted a tool that my parents could use too, so it gives one clear result in simple words. If you want the technical details, turn on the switch at the top of the page.</p>
+<p>A tool that reads cookies could also steal them. That is why the check runs in your own browser and your cookie is never sent to a server.</p>
+<p class="sig">Vinit Rami · December 2026</p>
+</div>
+</section>
+
+<section class="wrap blk" aria-labelledby="h-pr">
+<div class="two" style="margin-bottom:36px"><h2 id="h-pr">Four rules I follow</h2><p class="muted" style="font-size:18px;max-width:32em;align-self:end">I check every new feature against these.</p></div>
+<ol class="pr">
+<li><b>Nothing leaves your browser</b><p>The check runs on this page, on your own device. You don't need an account, and I don't count or track visitors.</p></li>
+<li><b>Simple words first</b><p>Every result is written for people who have never heard of cookies. The technical details are there if you want them.</p></li>
+<li><b>Show the reason</b><p>For every problem you can see which cookie has it, which lock is missing and how to fix it.</p></li>
+<li><b>Code you can read</b><p>The code that decides the result is on this website and anyone can read it. So you can check for yourself that it does what I say.</p></li>
+</ol>
+</section>
+
+<section class="wrap blk" id="how" aria-labelledby="h-how">
+<div class="two"><h2 id="h-how">How a check works</h2>
+<p class="lv muted" style="font-size:18px;max-width:32em;align-self:end"><span data-l="s">There are six steps, and all of them happen on your device.</span><span data-l="t">All six steps run in the page. engine.js decides the result and cards.js writes the text.</span></p></div>
+<div class="flow">
+<ol class="steps">
+<li class="dev"><span class="dot">1</span><div><b>You paste</b><p class="lv"><span data-l="s">A cookie's name, or the whole line a website sent.</span><span data-l="t">Set-Cookie, a full response, a Cookie header or document.cookie.</span></p></div></li>
+<li class="dev"><span class="dot">2</span><div><b>It reads the line</b><p class="lv"><span data-l="s">It splits the line into parts, like a browser does.</span><span data-l="t">With Chrome's parsing rules, prefixes, size limits and the 400-day cap.</span></p></div></li>
+<li class="dev"><span class="dot">3</span><div><b>It decodes the value</b><p class="lv"><span data-l="s">It turns coded text into normal words, then hides them.</span><span data-l="t">Percent, base64, JSON and JWT. The value is hidden on screen.</span></p></div></li>
+<li class="dev"><span class="dot">4</span><div><b>It checks a list</b><p class="lv"><span data-l="s">It looks for the name in a public list of more than 2,000 cookies.</span><span data-l="t">The Open Cookie Database has 2,287 entries, with exact names and prefixes.</span></p></div></li>
+<li class="dev"><span class="dot">5</span><div><b>It decides</b><p class="lv"><span data-l="s">It uses the same simple rules for every website.</span><span data-l="t">The rules look at flags, scope, lifetime and content.</span></p></div></li>
+<li class="dev"><span class="dot">6</span><div><b>You get a result</b><p class="lv"><span data-l="s">Raw, toasted or cooked, with the reason and what to do.</span><span data-l="t">The worst problem decides the result. You also get a fixed header.</span></p></div></li>
+</ol>
+<div class="brace" aria-hidden="true"><div></div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>All on your device</span></div>
+</div>
+</section>
+
+<section class="wrap blk two" aria-labelledby="h-log">
+<h2 id="h-log">What works now and what comes next</h2>
+<ol class="log">
+<li><span class="v">Now<small>On this website</small></span><ul>
+<li>The <a href="check.html">cookie checker</a>. You can paste a cookie's name, one line or a full response.</li>
+<li>A fixed version of the line, for people who run a website.</li>
+<li>A switch on every page between simple words and technical details.</li>
+</ul></li>
+<li><span class="v">Coming soon<small>Browser extension</small></span><ul>
+<li>Check everything a website saved with one click.</li>
+<li>See all your websites in a list, worst first, and which companies track you the most.</li>
+<li>Find out which of your other extensions can read your cookies.</li>
+<li>It will work in Chrome, Edge and Brave on a computer.</li>
+</ul></li>
+<li class="later"><span class="v">Later<small>No dates yet</small></span><ul>
+<li>A Firefox version of the extension.</li>
+<li>This website in Hindi.</li>
+</ul></li>
+</ol>
+</section>
+
+<section class="wrap blk maker" aria-labelledby="h-who">
+<div><h2 id="h-who">Vinit Rami</h2>
+<p>I am a cybersecurity analyst (CEH v13, MSc Cyber Security). I like to build small security tools that anyone can use, and Have I Been Cooked? is the newest one.</p>
+<p style="margin-top:22px"><a class="btn sec sm" href="https://www.vinitrami.co.in/" target="_blank" rel="noopener noreferrer">Portfolio <span class="ar" aria-hidden="true">↗</span></a></p></div>
+<ul class="proj">
+<li><a href="https://phishhawk.vinitrami.co.in" target="_blank" rel="noopener noreferrer"><b>PhishHawk</b><span>Checks a suspicious email in seconds. Made for SOC analysts.</span><span class="ar" aria-hidden="true">↗</span></a></li>
+<li><a href="https://linkeye.vinitrami.co.in" target="_blank" rel="noopener noreferrer"><b>LinkEye</b><span>Shows where a link really goes before you open it.</span><span class="ar" aria-hidden="true">↗</span></a></li>
+<li><a href="contact.html"><b>Say hello</b><span>Ask a question, report a bug or tell me about a website.</span><span class="ar" aria-hidden="true">→</span></a></li>
+</ul>
+</section>
+</main>
+<!--FOOTER-->
+</body>
+</html>

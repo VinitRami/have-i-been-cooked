@@ -1,0 +1,30 @@
+<noscript><p class="warnbox" style="margin-bottom:20px"><b>This checker needs JavaScript</b>Please turn on JavaScript to use it. The check runs on your own device and does not send what you type. The <a href="faq.html">FAQ</a> explains what it looks for.</p></noscript>
+<div class="bench" id="bench">
+<div class="give">
+<label for="src">Cookie name or Set-Cookie line</label>
+<textarea class="fi" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste or type here" aria-describedby="safe"></textarea>
+<div class="sug" id="sug" hidden></div>
+<div class="tools"><button type="button" id="hide" disabled>Hide the values</button><button type="button" id="clear" disabled>Clear</button></div>
+<p class="safe" id="safe">The check runs on this page. What you type is not sent or saved.</p>
+</div>
+<div class="get" aria-live="polite" aria-atomic="false">
+<div class="oven" id="oven" aria-hidden="true"><img data-d="raw" class="on" src="img/cookie-raw.webp" srcset="img/cookie-raw-600.webp 600w, img/cookie-raw-840.webp 840w, img/cookie-raw.webp 1200w" sizes="(max-width:920px) 64vw, 560px" width="1200" height="1200" alt="" decoding="async"{LOAD}><img data-d="toasted" src="img/cookie-toasted-tl.webp" srcset="img/cookie-toasted-tl-600.webp 600w, img/cookie-toasted-tl-840.webp 840w, img/cookie-toasted-tl.webp 1200w" sizes="(max-width:920px) 64vw, 560px" width="1200" height="1200" alt="" decoding="async"{LOAD}><img data-d="cooked" src="img/cookie-cooked.webp" srcset="img/cookie-cooked-600.webp 600w, img/cookie-cooked-840.webp 840w, img/cookie-cooked.webp 1200w" sizes="(max-width:920px) 64vw, 560px" width="1200" height="1200" alt="" decoding="async"{LOAD}></div>
+<p class="verdict" id="verdict" style="color:var(--ink2)">Nothing to check yet.</p>
+<p class="vsum" id="vsum">Paste a cookie or type its name to see the result here.</p>
+<p class="tally" id="tally"></p>
+<button class="btn sec sm" type="button" id="copy" style="align-self:flex-start" hidden>Copy the result</button>
+</div>
+<div class="also">
+<p class="safe">A login cookie works like a password. Press <em>Hide the values</em> before you share your screen.</p>
+<details class="where" id="hostbox"><summary><span class="pl" aria-hidden="true"></span>Add the website's address</summary><div class="host"><label class="vh" for="host">The website's address</label><input type="text" class="fi" id="host" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="shop.example.com" aria-describedby="hosth"><small id="hosth">Optional. This checks if the Domain part is right. Start with http:// if the website is not secure.</small></div></details>
+</div>
+</div>
+<div class="cards" id="cards"></div>
+<div class="guide">
+<{H} class="gh">How to find a website's cookies</{H}>
+<div class="lv">
+<div data-l="s"><ol class="gs"><li><b>Open the website on a computer</b>Use Chrome, Edge or Brave. Phones don't show a website's cookies.</li><li><b>Press F12</b>On a Mac, press Option, Command and I together. Open <em>Application</em>, then <em>Cookies</em>, then click the website.</li><li><b>Copy a name</b>Copy any name from the first column and paste it in the box above.</li></ol>
+<p class="full"><b>To check the safety locks too</b>, open <em>Network</em> in the same window and reload the page. Click the first row and copy the lines that start with <em>set-cookie</em>.</p></div>
+<div data-l="t"><ul class="gs"><li><b>In a terminal</b><code>curl -sI https://example.com | grep -i set-cookie</code></li><li><b>In DevTools</b>Open Network, click the page's own request and find Response Headers. Copy the <code>set-cookie</code> lines. You can also find cookies set by a redirect or a login here.</li><li><b>In the console</b><code>document.cookie</code> gives only names and values. You can see the flags only in the response headers.</li></ul></div>
+</div>
+</div>

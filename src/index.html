@@ -1,0 +1,321 @@
+<!--HEAD|Have I Been Cooked? · What has this website left in your browser?|Paste a cookie or type its name to see what it is for and if it is safe. It is free, and what you type stays in your browser.-->
+<style>
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:24px 48px;align-items:center;padding-block:56px 40px}
+.hero h1{font-size:clamp(44px,6vw,84px);font-stretch:74%;line-height:.96}
+.lede{font-size:20px;max-width:32em;margin-top:22px;color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.meta{margin-top:22px;font-size:14px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 18px;overflow:clip}.meta span{position:relative;white-space:nowrap}.meta span+span::before{content:"";position:absolute;left:-10.5px;top:50%;width:3px;height:3px;margin-top:-1px;border-radius:50%;background:currentColor}
+.fig{position:relative;aspect-ratio:1;width:100%;max-width:680px;justify-self:center;touch-action:pan-y}
+.fig .lit{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:opacity;pointer-events:none;user-select:none}
+.fig svg.ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ann .ld{fill:none;stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.ann .ld.warn{stroke:var(--cook)}
+.ann .mk{fill:var(--paper);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0}
+.ann .dot{fill:var(--ink);opacity:0}
+.ann .num text{fill:var(--ink)}
+.drawn .ann .ld{transition:stroke-dashoffset 1s cubic-bezier(.6,0,.2,1) var(--d);stroke-dashoffset:0}
+.drawn .ann .mk,.drawn .ann .dot{transition:opacity .3s var(--d);opacity:1}
+.lab{position:absolute;width:30%;font-size:13.5px;line-height:1.35;opacity:0;transform:translateY(4px)}
+.drawn .lab{transition:opacity .45s calc(var(--d) + .7s),transform .45s calc(var(--d) + .7s);opacity:1;transform:none}
+.lab b{display:block;font-family:var(--mono);font-weight:600;font-size:13px;letter-spacing:0}
+.lab.r{text-align:right}
+.lab .k{color:var(--cook)}
+.figcap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);border-top:1px solid var(--hair);padding-top:10px;margin-top:-18px}
+.legend{display:none}
+.pin{display:none}
+
+/* sections */
+section{padding-block:clamp(56px,8vw,104px)}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:40px}
+.sh p{font-size:18px;max-width:34em}
+
+/* the checker */
+#check{padding-top:clamp(28px,3.4vw,48px)}
+#check .sh{margin-bottom:28px}
+/*CHECKER*/
+
+/* the header, taken apart */
+#anatomy{background:var(--paper);border-block:1px solid var(--hair)}
+.hdr{position:sticky;top:76px;z-index:5;font-family:var(--mono);font-size:clamp(13px,1.3vw,16px);line-height:1.95;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 20px;overflow-wrap:anywhere;box-shadow:0 22px 34px -26px var(--shadow)}
+.hdr i{font-style:normal;color:color-mix(in srgb,var(--bg) 72%,transparent)}
+.hdr span[data-t]{border-radius:5px;padding:2px 5px;margin:0 -5px;transition:background .35s var(--ease),color .35s var(--ease)}
+.hdr span.on{background:var(--bg);color:var(--ink)}
+.hdr .gap{display:inline-flex;align-items:baseline;gap:8px;margin-left:8px;padding:0 7px;border:1.5px dashed var(--cook);border-radius:5px;color:light-dark(#FF8A7A,#BC3022);opacity:0;transform:translateY(6px);transition:opacity .4s var(--ease),transform .5s var(--spring)}
+.hdr .gap small{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.hdr.missing .gap{opacity:1;transform:none}
+.parts{position:relative;display:flex;flex-direction:column;margin-top:22px;border-top:1px solid var(--hair)}
+.part{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) 92px;gap:8px 28px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--hair)}
+.part::before{content:"";position:absolute;left:-14px;top:22px;bottom:22px;width:2px;border-radius:2px;background:var(--ink);transform:scaleY(0);transition:transform .45s var(--ease)}
+.part.on::before{transform:none}
+.tok{justify-self:start;font-family:var(--mono);font-size:15px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere;transition:background .35s,color .35s,border-color .35s}
+.part.on .tok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.part p{font-size:16.5px}
+.st{font:600 13px var(--mono);text-align:right;color:var(--ink2)}
+.st.ok{color:var(--raw)}.st.no{color:var(--cook)}
+.part.miss .tok,.part.miss.on .tok{border:1.5px dashed var(--cook);color:var(--cook);background:transparent}
+.part.miss{background:linear-gradient(90deg,var(--cooksoft),transparent 70%)}
+.part.miss::before{background:var(--cook)}
+.punch{margin-top:28px;font-size:20px;font-weight:700}
+
+/* the extension, coming soon */
+#extension{background:var(--paper);border-block:1px solid var(--hair)}
+.browser{position:relative;height:268px;overflow:hidden;border-radius:14px 14px 0 0;background:light-dark(#FFFFFF,#1F1E24);border:1px solid var(--line);border-bottom:0;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+.stabs{display:flex;align-items:flex-end;gap:10px;padding:10px 14px 0;background:light-dark(#DEE1E6,#2B2A33)}
+.dots{display:flex;gap:7px;padding:0 10px 12px 4px}.dots i{width:12px;height:12px;border-radius:50%;background:light-dark(#C3C7CE,#4A4953)}
+.stab{width:min(210px,40%);height:34px;border-radius:10px 10px 0 0;background:light-dark(#FFFFFF,#35343D)}
+.omni{display:flex;align-items:center;gap:14px;padding:10px 16px;background:light-dark(#FFFFFF,#35343D);color:var(--ink2);box-shadow:0 1px 0 var(--hair)}
+.omni svg{flex:none}
+.url{flex:1;display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:99px;background:light-dark(#EDEFF2,#2B2A33);font-size:15px;white-space:nowrap;overflow:hidden}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:light-dark(#E8EAED,#45444F);box-shadow:0 0 0 2px light-dark(#FFFFFF,#35343D),0 0 0 3.5px var(--ink)}
+.ico img{width:24px;height:24px}
+.one{position:absolute;z-index:1;right:35px;top:100px;padding:42px 18px 0 0;border-right:1.5px solid var(--ink);font-size:16px;line-height:1.35;color:var(--ink2);text-align:right}
+.one b{display:block;color:var(--ink);font-size:clamp(24px,2.4vw,30px);font-weight:800;font-stretch:78%;line-height:1.1}
+.will{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px}
+.will li{border-top:1.5px solid var(--ink);padding-top:16px;font-size:16.5px;color:var(--ink2)}
+.will b{display:block;color:var(--ink);font-size:24px;font-weight:800;font-stretch:80%;line-height:1.15;margin-bottom:8px}
+
+/* verdicts */
+.scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dn{display:flex;flex-direction:column;gap:10px}
+.dn img{width:100%;aspect-ratio:1;object-fit:contain;margin:-8% 0 -10%}
+.dn h3{font-size:34px;font-stretch:76%}
+.dn.v1 h3{color:var(--raw)}.dn.v2 h3{color:var(--toast)}.dn.v3 h3{color:var(--cook)}
+.dn p{font-size:16.5px}
+
+/* privacy */
+#privacy{background:#141412;color:#EDECE7}
+:root[data-theme=dark] #privacy,#privacy{border-block:1px solid rgba(237,236,231,.08)}
+#privacy a{color:#EDECE7}
+.pv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
+#privacy h2{font-size:clamp(38px,5vw,68px);font-stretch:72%}
+.sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(237,236,231,.2);margin-top:48px}
+.sums div{padding:22px 20px 0 0}
+.sums b{display:block;font-size:clamp(44px,5vw,64px);font-weight:800;font-stretch:72%;line-height:1}
+.sums span{font-size:15px;color:#A3A29B}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px}
+.faq .more{margin-top:24px}
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);padding-top:32px}
+  .sh,.pv,.faq{grid-template-columns:minmax(0,1fr)}
+  .will{grid-template-columns:minmax(0,1fr)}
+  .scale{grid-template-columns:minmax(0,1fr)}
+  .dn img{max-width:360px;margin:-6% auto -8%}
+}
+@media (max-width:720px){
+  .lab{display:none}
+  .legend{display:grid;gap:10px;list-style:none;margin:0;padding:0;font-size:15px}
+  .legend li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px}
+  .legend i{font:600 13px var(--mono);font-style:normal;width:22px;height:22px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center}
+  .legend b{font-family:var(--mono);font-weight:600;font-size:13px;display:block}
+  .legend .k{color:var(--cook);border-color:var(--cook)}
+  .fig svg.ann{display:none}
+  .pin{display:grid;place-items:center;position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink);font:600 13px var(--mono);box-shadow:0 2px 8px var(--shadow);opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s var(--spring)}
+  .pin.k{border-color:var(--cook);color:var(--cook)}
+  .drawn .pin{opacity:1;transform:none}
+  .drawn .pin:nth-of-type(2){transition-delay:.12s}.drawn .pin:nth-of-type(3){transition-delay:.24s}.drawn .pin:nth-of-type(4){transition-delay:.36s}
+  .figcap{margin-top:20px}
+  .hdr{white-space:normal;overflow-wrap:anywhere;line-height:1.75}
+  .part{grid-template-columns:minmax(0,1fr)}.st{text-align:left}
+  .sums{grid-template-columns:minmax(0,1fr)}
+  .hdr{top:72px;font-size:13px;line-height:1.85;padding:12px 14px}
+  .part{padding:18px 0}.part::before{left:-10px}
+  .dn img{max-width:250px;margin:-4% auto -6%}
+  .omni .nv{display:none}.omni{padding-inline:12px}.one{right:31px;padding-right:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ann .ld{stroke-dashoffset:0}.ann .mk,.ann .dot,.lab,.pin{opacity:1;transform:none}}
+@media(max-width:480px){.hero .cta{gap:8px}.hero .cta .btn{padding-inline:15px;flex:1 1 auto;justify-content:center;white-space:nowrap}}
+@media(max-width:389px){.hero .cta .btn{padding-inline:11px;font-size:15px}}
+</style>
+
+</head>
+<body>
+<script>if(location.hash==='#privacy-policy')location.replace('privacy.html')</script>
+<!--HEADER|-->
+
+<main id="main">
+<div class="wrap hero">
+<div>
+<h1>What has this website left in your browser?</h1>
+<p class="lede lv"><span data-l="s">Websites save small files in your browser, called cookies. Some keep you logged in and some track you for ads. A few are set up badly and can put your account at risk. Paste one here to see what it does and if it is safe.</span><span data-l="t">Paste a Set-Cookie line, a full response or only a cookie name. The checker reads it with the same rules Chrome uses and decodes the value on your device (percent, base64, JSON, JWT). It warns you about login cookies that scripts can read, a missing Secure flag, personal data in plain text and ad trackers.</span></p>
+<div class="cta"><a class="btn pri" href="#check">Check a cookie</a><a class="btn sec" href="#anatomy">Parts of a cookie</a></div>
+<p class="meta"><span>Free</span><span>No account</span><span>Nothing you type is sent</span><span>Extension coming soon</span></p>
+</div>
+<figure style="margin:0">
+<div class="fig" id="fig">
+<img class="lit" data-k="bl" src="img/cookie-toasted-bl.webp" srcset="img/cookie-toasted-bl-600.webp 600w, img/cookie-toasted-bl-840.webp 840w, img/cookie-toasted-bl.webp 1200w" sizes="(max-width:900px) 64vw, 640px" width="1200" height="1200" alt="" decoding="async">
+<img class="lit" data-k="br" src="img/cookie-toasted-br.webp" srcset="img/cookie-toasted-br-600.webp 600w, img/cookie-toasted-br-840.webp 840w, img/cookie-toasted-br.webp 1200w" sizes="(max-width:900px) 64vw, 640px" width="1200" height="1200" alt="" decoding="async">
+<img class="lit" data-k="tr" src="img/cookie-toasted-tr.webp" srcset="img/cookie-toasted-tr-600.webp 600w, img/cookie-toasted-tr-840.webp 840w, img/cookie-toasted-tr.webp 1200w" sizes="(max-width:900px) 64vw, 640px" width="1200" height="1200" alt="" decoding="async">
+<img class="lit" data-k="tl" fetchpriority="high" src="img/cookie-toasted-tl.webp" srcset="img/cookie-toasted-tl-600.webp 600w, img/cookie-toasted-tl-840.webp 840w, img/cookie-toasted-tl.webp 1200w" sizes="(max-width:900px) 64vw, 640px" width="1200" height="1200" alt="A chocolate chip cookie seen from above at an angle, with four parts labelled." decoding="async">
+<svg class="ann" viewBox="0 0 1000 1000" aria-hidden="true">
+<g style="--d:.15s"><polyline class="ld" pathLength="1" style="--len:1" points="352,338 320,205 262,205"/><circle class="mk" cx="352" cy="338" r="9"/><circle class="dot" cx="352" cy="338" r="2.5"/></g>
+<g style="--d:.45s"><polyline class="ld" pathLength="1" style="--len:1" points="566,434 690,205 750,205"/><circle class="mk" cx="566" cy="434" r="9"/><circle class="dot" cx="566" cy="434" r="2.5"/></g>
+<g style="--d:.75s"><polyline class="ld" pathLength="1" style="--len:1" points="160,520 160,846 205,846"/><circle class="mk" cx="160" cy="520" r="9"/><circle class="dot" cx="160" cy="520" r="2.5"/></g>
+<g style="--d:1.05s"><polyline class="ld warn" pathLength="1" style="--len:1" points="493,577 690,846 742,846"/><circle class="mk" cx="493" cy="577" r="9"/><circle class="dot" cx="493" cy="577" r="2.5"/></g>
+<g class="num" style="opacity:0;font:600 26px var(--mono)"><text x="421" y="318" text-anchor="middle">A</text><text x="597" y="437" text-anchor="middle">B</text><text x="161" y="569" text-anchor="middle">C</text><text x="648" y="541" text-anchor="middle">D</text></g>
+</svg>
+<div class="lab r lv" style="--d:.15s;left:0;top:14.5%;width:25%"><b>Value</b><span data-l="s">What it remembers, like an ID or your email.</span><span data-l="t">Any text. Often an ID, a JWT or personal data.</span></div>
+<div class="lab lv" style="--d:.45s;left:75.5%;top:14.5%;width:24.5%"><b>Expiry</b><span data-l="s">How long it stays.</span><span data-l="t">Expires or Max-Age. Chrome allows 400 days at most.</span></div>
+<div class="lab lv" style="--d:.75s;left:21%;top:81.6%;width:27%"><b>Domain</b><span data-l="s">Which sites can read it.</span><span data-l="t">Domain and Path. If Domain is set, every subdomain gets it.</span></div>
+<div class="lab lv" style="--d:1.05s;left:75%;top:81.6%;width:25%"><b class="k">Flags</b><span data-l="s">Its safety locks. A missing lock is a risk.</span><span data-l="t">Secure, HttpOnly, SameSite, Partitioned.</span></div>
+<span class="pin" aria-hidden="true" style="left:35.2%;top:33.8%">A</span><span class="pin" aria-hidden="true" style="left:56.6%;top:43.4%">B</span><span class="pin" aria-hidden="true" style="left:16%;top:52%">C</span><span class="pin k" aria-hidden="true" style="left:49.3%;top:57.7%">D</span>
+</div>
+<ul class="legend" aria-label="What the letters mark">
+<li><i>A</i><span class="lv"><b>Value</b><span data-l="s">What it remembers, like an ID or your email.</span><span data-l="t">Any text. Often an ID, a JWT or personal data.</span></span></li>
+<li><i>B</i><span class="lv"><b>Expiry</b><span data-l="s">How long it stays.</span><span data-l="t">Expires or Max-Age. Chrome allows 400 days at most.</span></span></li>
+<li><i>C</i><span class="lv"><b>Domain</b><span data-l="s">Which sites can read it.</span><span data-l="t">Domain and Path. If Domain is set, every subdomain gets it.</span></span></li>
+<li><i class="k">D</i><span class="lv"><b class="k">Flags</b><span data-l="s">Its safety locks. A missing lock is a risk.</span><span data-l="t">Secure, HttpOnly, SameSite, Partitioned.</span></span></li>
+</ul>
+<figcaption class="figcap"><span>The parts of a web cookie</span><span id="hint">Move your pointer to move the light</span></figcaption>
+</figure>
+</div>
+
+<section id="check">
+<div class="wrap">
+<div class="sh"><h2>Check a cookie</h2>
+<p class="lv"><span data-l="s">Type a cookie's name, or paste the line a website sends to your browser. You will see what the cookie is for, if it is safe and what you can do.</span><span data-l="t">You can paste Set-Cookie lines, a full <code>curl -I</code> response, a Cookie header or a <code>document.cookie</code> string. If a line has a mistake, you also get a fixed version.</span></p></div>
+<!--CHECKER|h3|lazy-->
+</div>
+</section>
+
+<section id="anatomy">
+<div class="wrap">
+<div class="sh"><h2>What is inside a cookie</h2>
+<p class="lv"><span data-l="s">A website sends a line like this to save a cookie in your browser. Scroll down to see what each part means. One safety lock is missing here.</span><span data-l="t">This is the Set-Cookie header of a login session, split into its attributes. The checker above reads a line in the same way.</span></p></div>
+<div class="hdr" id="hdr"><i>Set-Cookie:</i> <span data-t="0">auth_token=8f3kQ9zL2mN7pR4tV6xY1b</span><i>;</i> <span data-t="1">Domain=example.com</span><i>;</i> <span data-t="2">Path=/</span><i>;</i> <span data-t="3">Max-Age=2592000</span><i>;</i> <span data-t="4">Secure</span><i>;</i> <span data-t="5">SameSite=Lax</span><span class="gap" aria-hidden="true">HttpOnly<small>missing</small></span></div>
+<div class="parts" id="parts">
+<div class="part"><span class="tok" data-t="0">auth_token=8f3kQ9zL2mN7pR4tV6xY1b</span><p class="lv"><span data-l="s">The name and the value. This value is a random key that keeps you logged in.</span><span data-l="t">name=value. The value has 22 characters at about 4.5 bits each, so it looks like a login secret.</span></p><span class="st">Login key</span></div>
+<div class="part"><span class="tok" data-t="1">Domain=example.com</span><p class="lv"><span data-l="s">The website that gets the cookie back, and every address under it.</span><span data-l="t">Because Domain is set, every subdomain gets the cookie too.</span></p><span class="st">Which site</span></div>
+<div class="part"><span class="tok" data-t="2">Path=/</span><p class="lv"><span data-l="s">The pages that get it. A single / means all pages.</span><span data-l="t">The browser sends it with requests to every path on those hosts.</span></p><span class="st">Which pages</span></div>
+<div class="part"><span class="tok" data-t="3">Max-Age=2592000</span><p class="lv"><span data-l="s">How long it stays. This number is 30 days, written in seconds.</span><span data-l="t">30 days in seconds. Chrome limits every cookie to 400 days.</span></p><span class="st">30 days</span></div>
+<div class="part"><span class="tok" data-t="4">Secure</span><p class="lv"><span data-l="s">The browser sends it only over a secure connection.</span><span data-l="t">The browser never sends it over plain http://.</span></p><span class="st ok">Present</span></div>
+<div class="part"><span class="tok" data-t="5">SameSite=Lax</span><p class="lv"><span data-l="s">Other websites can't use it in the background.</span><span data-l="t">Other sites can trigger it only with top-level navigation. This stops most cross-site request forgery (CSRF).</span></p><span class="st ok">Present</span></div>
+<div class="part miss" data-miss><span class="tok">HttpOnly</span><p class="lv"><span data-l="s">This lock is missing. Any code on the page, even code from an ad, can copy this login key and use your account.</span><span data-l="t">HttpOnly is missing, so any script on the page can read the login through document.cookie. One XSS bug is enough to steal the session.</span></p><span class="st no">Missing</span></div>
+</div>
+<p class="punch lv"><span data-l="s">Because this one lock is missing, the result is Cooked.</span><span data-l="t">This gives one high finding, because scripts can read a login cookie.</span></p>
+</div>
+</section>
+
+<section id="verdicts">
+<div class="wrap">
+<div class="sh"><h2>The three results</h2>
+<p class="lv"><span data-l="s">Every cookie you check gets one of these results.</span><span data-l="t">The worst problem found decides the result. A cookie counts as a login only if its value looks like a secret.</span></p></div>
+<div class="scale">
+<div class="dn v1"><img src="img/cookie-raw.webp" srcset="img/cookie-raw-600.webp 600w, img/cookie-raw-840.webp 840w, img/cookie-raw.webp 1200w" sizes="(max-width:900px) 48vw, 480px" width="1200" height="1200" alt="A pale, unbaked cookie" loading="lazy" decoding="async"><h3>Raw</h3><p class="lv"><span data-l="s">The website saves only what it needs, like your login, your cart or your language.</span><span data-l="t">There are only info notes, or none. Login cookies have HttpOnly and Secure, and there are no unpartitioned ad cookies or ad hosts.</span></p></div>
+<div class="dn v2"><img src="img/cookie-toasted-tl.webp" srcset="img/cookie-toasted-tl-600.webp 600w, img/cookie-toasted-tl-840.webp 840w, img/cookie-toasted-tl.webp 1200w" sizes="(max-width:900px) 48vw, 480px" width="1200" height="1200" alt="A golden, baked cookie" loading="lazy" decoding="async"><h3>Toasted</h3><p class="lv"><span data-l="s">Your account is fine, but ad companies can recognise you here and on other websites.</span><span data-l="t">At least one medium finding: a cross-site tracker, a framework session ID that scripts can read, SameSite=None on a login cookie, or personal data in Web Storage.</span></p></div>
+<div class="dn v3"><img src="img/cookie-cooked.webp" srcset="img/cookie-cooked-600.webp 600w, img/cookie-cooked-840.webp 840w, img/cookie-cooked.webp 1200w" sizes="(max-width:900px) 48vw, 480px" width="1200" height="1200" alt="A burnt, blackened cookie" loading="lazy" decoding="async"><h3>Cooked</h3><p class="lv"><span data-l="s">Someone else could get into your account, or any code on the page can read your personal details.</span><span data-l="t">At least one high finding: a login cookie without HttpOnly, or without Secure on HTTPS; an email or phone number in a cookie that scripts can read; a token in localStorage; or plain HTTP.</span></p></div>
+</div>
+</div>
+</section>
+
+<section id="extension">
+<div class="wrap">
+<div class="sh"><h2>The browser extension is coming soon</h2>
+<p class="lv"><span data-l="s">On this page you paste the cookies yourself. The extension will check all the cookies of a website in one click and show the same three results. It will come to Chrome, Edge and Brave first.</span><span data-l="t">It uses the same engine on live data: chrome.cookies with every partition, Web Storage and the hosts a page loads from. It will run in Chrome, Edge and Brave on a computer.</span></p></div>
+<div class="browser" aria-hidden="true">
+<div class="stabs"><div class="dots"><i></i><i></i><i></i></div><div class="stab"></div></div>
+<div class="omni">
+<svg class="nv" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+<svg class="nv" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="opacity:.45"><path d="M9 18l6-6-6-6"/></svg>
+<div class="url"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Any website you visit</div>
+<span class="ico"><img src="img/icon.svg" alt="" width="24" height="24"></span>
+</div>
+<p class="one"><b>Click here</b>to check the website you are on</p>
+</div>
+<ul class="will">
+<li><b>The website you are on</b>See every cookie it saved and what each one does. The risky ones come first.</li>
+<li><b>Your whole browser</b>See all your websites in a list, worst first, and the companies that track you the most.</li>
+<li><b>Your other extensions</b>See which of them can read your cookies.</li>
+</ul>
+</div>
+</section>
+
+<section id="privacy">
+<div class="wrap">
+<div class="pv">
+<h2>Your cookies stay on your device</h2>
+<p class="lv" style="font-size:19px"><span data-l="s">The check runs inside your browser, on this page. You don't need an account, and what you type is not sent to any server. When you close the tab, it is gone.</span><span data-l="t">The checker is plain JavaScript in this page. It loads two files from this website, the list of known cookies and the public suffix list, and makes no other request. What you type is never put in a URL, a request or storage.</span></p>
+</div>
+<p style="margin-top:28px"><a class="more" href="privacy.html">Read the privacy policy <span class="ar" aria-hidden="true">→</span></a></p>
+<div class="sums"><div><b>0</b><span>cookies sent to a server</span></div><div><b>0</b><span>accounts, ads or trackers</span></div><div><b>2,287</b><span>known cookies on the list</span></div></div>
+</div>
+</section>
+
+<section id="faq">
+<div class="wrap faq">
+<h2>Common questions</h2>
+<div>
+<details class="q"><summary>Is it safe to paste a cookie here?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><span data-l="s">Yes. The page reads it on your device and does not send or save it. But a login cookie works like a password, so hide its value before you share your screen and never give it to anyone.</span><span data-l="t">What you type does not leave the tab. The checker needs only the name and the flags, so you can replace a live value with <code>&lt;value&gt;</code> before you paste.</span></div></details>
+<details class="q"><summary>Why does a popular website get "Toasted"?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><span data-l="s">Most big websites let ad companies recognise you on other websites too. This does not put your account at risk, but it is good to know.</span><span data-l="t">Ad cookies without Partitioned, or known ad hosts, count as a medium finding. Chrome still allows third-party cookies by default, and Google ended the Privacy Sandbox in October 2025.</span></div></details>
+<details class="q"><summary>What is a login cookie?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><span data-l="s">It is the cookie that keeps you logged in. If someone copies it, they can use your account without your password or the code sent to your phone.</span><span data-l="t">It is a bearer credential. Anyone who has it can use it, and MFA does not stop them. Device Bound Session Credentials fix this on websites that use them (Chrome 145 on Windows, 147 on macOS). Most websites don't yet.</span></div></details>
+<details class="q"><summary>Does it work on my phone?<span class="pl" aria-hidden="true"></span></summary><div class="a lv"><span data-l="s">Yes, you can use this checker on a phone. But phones don't show you a website's cookies, so you need a computer to find one.</span><span data-l="t">The checker works in any current browser. The extension will need a computer, because Chrome on phones doesn't support extensions.</span></div></details>
+<a class="more" href="faq.html">All questions <span class="ar" aria-hidden="true">→</span></a>
+</div>
+</div>
+</section>
+</main>
+
+<!--FOOTER-->
+<script src="engine.js"></script>
+<script src="cards.js"></script>
+<script src="checker.js"></script>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- the hero's light follows the pointer: four renders, one per key-light direction, blended */
+const fig = document.getElementById('fig');
+const layers = ['bl', 'br', 'tr', 'tl'].map((k) => fig.querySelector(`[data-k="${k}"]`));
+const dirs = { tl: [-1, -1], tr: [1, -1], br: [1, 1], bl: [-1, 1] };
+let target = [-0.7, -0.7], cur = [-0.7, -0.7], idle = true, t0 = 0, last = 0, raf = 0, seen = true;
+const blend = ([x, y]) => {
+  const w = ['bl', 'br', 'tr', 'tl'].map((k) => { const [dx, dy] = dirs[k]; return Math.max(0, (x * dx + y * dy) / Math.SQRT2 + 0.35) ** 2 + 0.02; });
+  let acc = 0;
+  w.forEach((wi, i) => { acc += wi; layers[i].style.opacity = i === 0 ? 1 : (wi / acc).toFixed(3); });
+};
+const point = (e) => {
+  const r = fig.getBoundingClientRect();
+  const x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+  const m = Math.hypot(x, y) || 1, k = Math.min(1, m) / m;
+  target = [x * k, y * k];
+  idle = false; wake();
+};
+addEventListener('pointermove', point, { passive: true });
+/* one slow turn of the light on arrival, then it only moves when you do: no work while it rests or is off screen */
+const tick = (now) => {
+  raf = 0;
+  const dt = Math.min(50, now - (last || now - 16)); last = now; t0 = t0 || now;
+  if (idle) { const p = Math.min(1, (now - t0) / 7000), a = p * Math.PI * 2 - 2.35; target = [Math.cos(a) * 0.8, Math.sin(a) * 0.8]; if (p === 1) idle = false; }
+  const f = 1 - Math.pow(0.93, dt / 16.7);
+  cur = [cur[0] + (target[0] - cur[0]) * f, cur[1] + (target[1] - cur[1]) * f];
+  blend(cur);
+  if (idle || Math.hypot(target[0] - cur[0], target[1] - cur[1]) > 0.004) wake(); else last = 0;
+};
+const wake = () => { if (!raf && seen && !reduce) raf = requestAnimationFrame(tick); };
+new IntersectionObserver((es) => { seen = es[0].isIntersecting; if (seen) wake(); else { cancelAnimationFrame(raf); raf = last = 0; } }).observe(fig);
+if (matchMedia('(pointer: coarse)').matches) document.getElementById('hint').textContent = 'Slide a finger across the cookie to move the light';
+if (reduce) { blend([-0.7, -0.7]); document.getElementById('hint').textContent = 'Lit from the top left'; }
+else wake();
+/* the annotations draw once the photograph has arrived */
+const lead = fig.querySelector('[data-k="tl"]');
+const draw = () => requestAnimationFrame(() => fig.classList.add('drawn'));
+if (lead.complete) draw(); else lead.addEventListener('load', draw, { once: true });
+
+/* ---------- the header line stays pinned; the piece being read lights up in it */
+const hdr = document.getElementById('hdr');
+const rows = [...document.querySelectorAll('#parts .part')];
+const light = (row) => {
+  rows.forEach((r) => r.classList.toggle('on', r === row));
+  const t = row.querySelector('.tok').dataset.t;
+  hdr.querySelectorAll('span[data-t]').forEach((x) => x.classList.toggle('on', x.dataset.t === t));
+  hdr.classList.toggle('missing', row.hasAttribute('data-miss'));
+};
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) light(e.target); }), { rootMargin: '-48% 0px -48% 0px' });
+rows.forEach((r) => io.observe(r));
+}
+</script>
+
+</body></html>
