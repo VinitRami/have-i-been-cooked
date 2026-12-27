@@ -239,7 +239,7 @@ npm run serve &         # the next one needs the website running
 npm run test:site       # what people do, hostile input, security, 8 screen sizes
 ```
 
-These run on every change. I also ran the website in Firefox 153 and in WebKitGTK 2.52, the engine family that Safari uses. I have not tested it on a real iPhone, a real Android phone, Windows or macOS. [docs/TESTS.md](docs/TESTS.md) has the numbers and the limits.
+These run on every change. I also ran the website in Firefox 153 and in WebKitGTK 2.52, the engine family that Safari uses. I checked the live website by hand on a real Android phone. I have not tested it on a real iPhone, Windows or macOS. [docs/TESTS.md](docs/TESTS.md) has the numbers and the limits.
 
 ## What a result means
 
