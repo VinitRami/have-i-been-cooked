@@ -127,6 +127,7 @@ async function photo() {
   const im = oven(), size = 680, c = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = c.getContext('2d');
   try { await im.decode(); } catch { return null; }
   g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); if ($('oven').classList.contains('off')) g.globalAlpha = 0.45; g.drawImage(im, 0, 0, size, size);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'color-dodge'; g.fillStyle = '#080808'; g.fillRect(0, 0, size, size); // the picture has a very light grey haze around the cookie, and this makes it white
   const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88)); return b && { bytes: new Uint8Array(await b.arrayBuffer()), w: size, h: size };
 }
 let fonts = null;
