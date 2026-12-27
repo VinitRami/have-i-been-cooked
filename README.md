@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://cooked.vinitrami.co.in/">
-    <img src="docs/readme/hero.webp" width="100%" alt="Have I Been Cooked? A free cookie checker. The photo shows a phone with the website open, and the result is Cooked. A burnt chocolate chip cookie leans on the phone.">
+    <img src="docs/readme/hero.webp" width="100%" alt="Have I Been Cooked? A free cookie checker. The photo shows a phone with the website open. The result is Cooked, and below it are the buttons View report and Download the report. A burnt chocolate chip cookie leans on the phone.">
   </a>
 </p>
 
@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/readme/how.webp" width="100%" alt="Paste a cookie. See what it does. The photo shows a laptop with the checker open. A made-up login cookie for example.com is in the box, and the result is Cooked.">
+  <img src="docs/readme/how.webp" width="100%" alt="Paste a cookie. See what it does. The photo shows a laptop with the checker open. A made-up login cookie for example.com is in the box. The result is Cooked, and below it are the buttons View report and Download the report.">
 </p>
 
 <div align="center">
