@@ -87,19 +87,25 @@ const inValue = (r) => {
   if (i.email) return [`Your email, ${Cooked.maskEmail(i.email)}`, `Email, ${Cooked.maskEmail(i.email)}`];
   if (i.phone) return ['A phone number', 'Phone number'];
   if (i.format === 'jwt') return ['A login token (JWT)', `JWT: ${i.claims.join(', ')}`];
-  if (i.secret) return ['A random secret', `High-entropy, ${c.value.length} characters`];
-  return i.format === 'json' ? ['A small list of settings', 'JSON'] : i.format === 'base64' ? ['Encoded text', 'Base64 text'] : ['Plain text, no secret', `Plain, ${c.value.length} characters`];
+  if (i.secret) return [r.login ? 'A random secret' : 'A random ID', `High-entropy, ${c.value.length} characters`];
+  return i.format === 'json' ? ['A small list of settings', 'JSON'] : i.format === 'base64' ? ['Encoded text', 'Base64 text'] : ['Plain text, no secret', `Plain, ${plural(c.value.length, 'character')}`];
 };
-/** opts.live: the cookie came from the browser itself, so there is no line to explain or refuse */
-const card = (r, i, opts = {}) => {
-  const c = r.cookie, name = c.name || 'No name', m = Cooked.mend(r), t = T(), known = r.known && LOGIN(r.known);
-  const hid = (k) => !c.known || c.blind.includes(k), ask = !c.known && !!name && !!(r.login || r.known), none = c.told ? null : 'Not shown here';
-  const facts = c.keep && (c.loose && !c.told ? [r.row && ['Set by', r.row.platform], r.row?.kept && [t ? 'Declared lifetime' : 'Usually stays', r.row.kept], !c.bare && [t ? 'Value' : 'What\'s inside', L(inValue(r))]].filter(Boolean) : [
+/* the sentence that says what the cookie is */
+const whatOf = (r) => { const k = r.known && LOGIN(r.known), own = r.row && r.purpose !== 'login'; return k ? L(k.about) : own && r.row.own ? r.row.text : own && r.row.text && T() ? `${r.row.text} (Open Cookie Database)` : L(ABOUT[r.purpose]); };
+const tagOf = (r) => (r.known ? LOGIN(r.known).tag : r.row && r.purpose !== 'login' ? `${PURPOSE[r.purpose]} · ${r.row.platform}` : PURPOSE[r.purpose]);
+const factsOf = (r) => {
+  const c = r.cookie, t = T(), hid = (k) => !c.known || c.blind.includes(k), none = c.told ? null : 'Not shown here';
+  return c.loose && !c.told ? [r.row && ['Set by', r.row.platform], r.row?.kept && [t ? 'Declared lifetime' : 'Usually stays', r.row.kept], !c.bare && [t ? 'Value' : 'What\'s inside', L(inValue(r))]].filter(Boolean) : [
     [t ? 'Lifetime' : 'Stays for', hid('life') ? none : cap(Cooked.human(c.life))],
     [t ? 'Scope' : 'Sent to', hid('scope') ? none : c.hostOnly ? (t ? 'Host-only' : 'This one address') : (t ? `*.${c.domain}` : `All of ${c.domain}`)],
     [t ? 'Cross-site' : 'Works from other sites', hid('samesite') ? none : c.partitioned ? 'Kept separate per site' : c.sameSite === 'None' ? 'Yes, always' : c.sameSite === 'Strict' ? 'Never' : c.sameSite === 'Lax' ? 'Only when you click a link' : (t ? 'Unset: Lax in Chromium only' : 'Depends on the browser')],
     [t ? 'Value' : 'What\'s inside', c.bare ? null : L(inValue(r))],
-  ].filter((x) => x[1]));
+  ].filter((x) => x[1]);
+};
+/** opts.live: the cookie came from the browser itself, so there is no line to explain or refuse */
+const card = (r, i, opts = {}) => {
+  const c = r.cookie, name = c.name || 'No name', m = Cooked.mend(r), t = T(), ask = !c.known && !!name && !!(r.login || r.known);
+  const facts = c.keep && factsOf(r);
   const keep = ask || c.told ? null
     : c.loose ? ['na', ['The safety locks were not checked', 'Flags not given'], ['They matter most for cookies that keep you logged in, and this one doesn\'t look like a login.', 'To check them, paste the row from the Cookies table in DevTools or the Set-Cookie line.']]
     : !c.known ? ['na', ['Only the name and value can be seen here', 'Name and value only'], ['This text doesn\'t include the safety locks. Paste the Set-Cookie line to check them.', 'A Cookie header and document.cookie don\'t include flags. Paste the Set-Cookie line for the full check.']]
@@ -107,8 +113,8 @@ const card = (r, i, opts = {}) => {
       : c.deletes ? ['na', ['This deletes the cookie', 'Deletion'], ['Its end date has passed, so the browser removes it. Websites do this when you log out.', 'The expiry is in the past, so the browser removes any stored cookie with the same name, domain and path.']]
         : ['', ['The browser saves this cookie', 'Accepted'], ['', c.script ? 'Set by script, so it can never be HttpOnly.' : `Stored as ${c.hostOnly ? 'a host-only' : 'a domain'} cookie.${c.prefix ? ` The ${c.prefix} prefix is valid.` : ''}`]];
   const missing = c.keep && c.known && r.login ? [!c.httpOnly && !c.script && ['HttpOnly', ['Missing. Any code on the page can read the login.', 'Missing. Scripts can read it.']], !c.secure && ['Secure', ['Missing. It can be sent over an unprotected connection.', 'Missing. It is also sent over http://.']], !c.sameSite && !c.blind.includes('samesite') && ['SameSite', ['Missing. Chrome, Edge and Brave use a safe setting on their own. Firefox and Safari don\'t.', 'Missing. Chromium 80+ uses Lax. Firefox and Safari have no such default.']]].filter(Boolean) : [];
-  return `<article class="c" aria-labelledby="c${i}"><header><${opts.live ? 'h3' : 'h2'} class="cn" id="c${i}">${esc(cut(name, 80))}</${opts.live ? 'h3' : 'h2'}><span class="tag">${esc(known ? known.tag : r.row && r.purpose !== 'login' ? `${PURPOSE[r.purpose]} · ${r.row.platform}` : PURPOSE[r.purpose])}</span></header>
-    <p class="what">${esc(known ? L(known.about) : r.row?.own && r.purpose !== 'login' ? r.row.text : r.row && r.purpose !== 'login' && r.row.text ? (t ? `${r.row.text} (Open Cookie Database)` : L(ABOUT[r.purpose])) : L(ABOUT[r.purpose]))}</p>
+  return `<article class="c" aria-labelledby="c${i}"><header><${opts.live ? 'h3' : 'h2'} class="cn" id="c${i}">${esc(cut(name, 80))}</${opts.live ? 'h3' : 'h2'}><span class="tag">${esc(tagOf(r))}</span></header>
+    <p class="what">${esc(whatOf(r))}</p>
     ${opts.live || !keep ? '' : `<div class="keep ${keep[0]}"><b>${esc(L(keep[1]))}</b>${esc(L(keep[2]))}</div>`}
     ${ask || c.told ? lockForm(name, c) : ''}
     ${facts ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\./g, '.<wbr>')}</dd></div>`).join('')}</dl>` : ''}
@@ -125,12 +131,14 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const nameCard = (name, rows) => {
   const row = Cooked.lookup(name, rows), probe = Cooked.parseSetCookie(`${name}=<value>`), is = Cooked.classify(probe, Cooked.inspect('<value>'), row, Cooked.knownLogin(name)), t = T(), known = is.known && LOGIN(is.known);
   const p = is.purpose === 'functional' && !row ? 'unknown' : is.purpose;
-  const title = titleOf(p, row, known);
-  return { p, row, title, sum: known ? known.sum : row?.own ? row.text : ABOUT[p], tag: known ? known.tag : PURPOSE[p], html: `<article class="c"><header><h2 class="cn">${esc(cut(name, 80))}</h2><span class="tag">${esc(known ? known.tag : row && p !== 'login' ? `${PURPOSE[p]} · ${row.platform}` : PURPOSE[p])}</span></header>
-    <p class="what">${esc(known ? L(known.about) : aboutOf(p, row))}${row && row.text && !row.own && p !== 'login' ? ` ${esc(t ? `Database entry: ${row.text}` : '')}` : ''}${row && row.anyone && !row.own && p !== 'login' ? ` This is what it does on ${esc(row.home.split(' ')[0])}. Other websites may use the same name for something else.` : ''}</p>
-    ${row && p !== 'login' ? `<dl class="facts"><div><dt>Set by</dt><dd>${esc(row.platform)}</dd></div><div><dt>${t ? 'Declared lifetime' : 'Usually stays'}</dt><dd>${esc(row.kept || 'Not stated')}</dd></div><div><dt>${t ? 'Match' : 'Kind'}</dt><dd>${esc(t ? (row.wildcard ? `Prefix ${row.name}*` : 'Exact name') : row.category)}</dd></div></dl>` : ''}
+  const title = titleOf(p, row, known), tag = known ? known.tag : row && p !== 'login' ? `${PURPOSE[p]} · ${row.platform}` : PURPOSE[p];
+  const about = `${known ? L(known.about) : aboutOf(p, row)}${row && row.text && !row.own && p !== 'login' && t ? ` Database entry: ${row.text}` : ''}${row && row.anyone && !row.own && p !== 'login' ? ` This is what it does on ${row.home.split(' ')[0]}. Other websites may use the same name for something else.` : ''}`;
+  const facts = row && p !== 'login' ? [['Set by', row.platform], [t ? 'Declared lifetime' : 'Usually stays', row.kept || 'Not stated'], t ? ['Match', row.wildcard ? `Prefix ${row.name}*` : 'Exact name'] : ['Kind', row.category]] : [], step = known && !is.known.key ? 'part' : p;
+  return { p, row, title, sum: known ? known.sum : row?.own ? row.text : ABOUT[p], tag: known ? known.tag : PURPOSE[p], full: tag, about, facts, step, html: `<article class="c"><header><h2 class="cn">${esc(cut(name, 80))}</h2><span class="tag">${esc(tag)}</span></header>
+    <p class="what">${esc(about)}</p>
+    ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${p === 'login' ? lockForm(name) : ''}
-    <ol class="steps">${STEPS[known && !is.known.key ? 'part' : p][t].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></article>` };
+    <ol class="steps">${STEPS[step][t].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></article>` };
 };
-return { T, L, esc, cut, cap, plural, WHY, SEV, PURPOSE, ABOUT, STEPS, LOGIN, titleOf, aboutOf, card, nameCard };
+return { T, L, esc, cut, cap, plural, WHY, SEV, PURPOSE, ABOUT, STEPS, LOGIN, titleOf, aboutOf, whatOf, tagOf, factsOf, card, nameCard };
 })();

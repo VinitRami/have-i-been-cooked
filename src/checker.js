@@ -17,12 +17,13 @@ const say = (head, sum, colour, tally) => { const v = $('verdict'); if (v.textCo
 /* every value in the box that is still readable, longest first, so one value that sits inside another is not left half shown */
 const secrets = (r) => [...new Set([...r.reports.filter((x) => !x.inside.placeholder).map((x) => x.cookie.value), ...r.loose].flatMap((v) => [v, v.replace(/%3B/g, ';')]))].filter((v) => v && v !== '<value>').sort((a, b) => b.length - a.length);
 function run() {
+  clearTimeout(wait); wait = 0;
   const h = host.value.trim() ? Cooked.readHost(host.value) : null;
   host.setAttribute('aria-invalid', String(!!host.value.trim() && !h));
   $('hosth').textContent = host.value.trim() && !h ? 'This doesn\'t look like a website address. Try shop.example.com.' : 'Optional. This checks if the Domain part is right. Start with http:// if the website is not secure.';
   needPsl();
   const r = last = Cooked.check(src.value, { host: h?.host ?? null, https: h ? h.https : true, path: h?.path || '/', rows, suffix, locks }), box = $('cards');
-  $('copy').hidden = !(r.reports.length || r.kind === 'name');
+  $('acts').hidden = !(r.reports.length || r.kind === 'name');
   $('hide').disabled = !secrets(r).length;
   $('clear').disabled = !src.value;
   suggest(r);
@@ -65,13 +66,14 @@ function suggest(r) {
 }
 
 $('sug').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { src.value = b.dataset.n; run(); src.focus(); } });
-let wait; const soon = () => { clearTimeout(wait); wait = setTimeout(run, src.value.length > 4000 ? 250 : 90); };
+/* fresh: the box may have changed in the last few milliseconds. If not, nothing is drawn again, so a half-filled form for the locks stays as it is */
+let wait = 0; const fresh = () => { if (wait) run(); }, soon = () => { clearTimeout(wait); wait = setTimeout(run, src.value.length > 4000 ? 250 : 90); };
 /* browsers slow down on huge pastes; the check only reads the first 64 KB anyway */
 src.addEventListener('paste', (e) => { const t = e.clipboardData?.getData('text/plain') || ''; if (t.length <= Cooked.LIMIT.text) return; e.preventDefault(); src.setRangeText(t.slice(0, Cooked.LIMIT.text + 1), src.selectionStart, src.selectionEnd, 'end'); soon(); });
 src.addEventListener('input', () => { locks.clear(); soon(); }); host.addEventListener('input', soon);
 $('clear').addEventListener('click', () => { src.value = ''; host.value = ''; locks.clear(); run(); src.focus(); });
 $('hide').addEventListener('click', () => {
-  run(); // the box may have changed in the last few milliseconds
+  fresh();
   let t = src.value;
   secrets(last).forEach((v) => {
     t = t.split(`=${v}`).join('=<value>').split(`= ${v}`).join('=<value>');
@@ -81,10 +83,12 @@ $('hide').addEventListener('click', () => {
   });
   src.value = t; run();
 });
+/* a button says for a moment what happened */
+const flash = (btn, text) => { const was = btn.dataset.was || (btn.dataset.was = btn.textContent); btn.textContent = text; clearTimeout(btn.back); btn.back = setTimeout(() => { btn.textContent = was; }, 1800); };
 async function put(text, btn) {
-  const was = btn.dataset.was || (btn.dataset.was = btn.textContent); let ok = true;
+  let ok = true;
   try { await navigator.clipboard.writeText(text); } catch { const a = Object.assign(document.createElement('textarea'), { value: text }); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } a.remove(); btn.focus(); }
-  btn.textContent = ok ? 'Copied' : 'Copying is blocked here'; setTimeout(() => { btn.textContent = was; }, 1800);
+  flash(btn, ok ? 'Copied' : 'Copying is blocked here');
 }
 $('cards').addEventListener('submit', (e) => {
   const f = e.target.closest('[data-locks]'); if (!f) return;
@@ -113,6 +117,28 @@ $('copy').addEventListener('click', () => {
   r.reports.forEach((x) => { out.push(`${x.cookie.name || 'No name'}: ${PURPOSE[x.purpose]}${x.cookie.keep ? '' : `, refused (${WHY[x.cookie.why][1]})`}`); x.findings.forEach((f) => out.push(`  [${SEV[f.sev][1]}] ${f.t[1]}`)); const m = Cooked.mend(x); if (m) out.push(`  Fixed: ${m.line}`); });
   out.push('', 'Checked with Have I Been Cooked? The cookie values are left out.'); put(out.join('\n'), $('copy'));
 });
+/* the report has the same answer as the page. It opens on top of it, so nothing has to be stored or sent */
+const oven = () => document.querySelector('#oven img.on');
+const model = () => { fresh(); return Report.build(last, rows, { done: last.kind === 'name' ? '' : last.verdict.done, head: $('verdict').textContent, sum: $('vsum').textContent, site: host.value.trim() ? Cooked.readHost(host.value)?.host || '' : '' }); };
+$('view').addEventListener('click', () => { const m = model(); if ($('acts').hidden) return; $('sheet').innerHTML = Report.html(m, oven().currentSrc); $('report').showModal(); $('report').scrollTop = 0; });
+$('shut').addEventListener('click', () => $('report').close());
+/* the cookie on white, because a PDF page is white */
+async function photo() {
+  const im = oven(), size = 680, c = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = c.getContext('2d');
+  try { await im.decode(); } catch { return null; }
+  g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); if ($('oven').classList.contains('off')) g.globalAlpha = 0.45; g.drawImage(im, 0, 0, size, size);
+  const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88)); return b && { bytes: new Uint8Array(await b.arrayBuffer()), w: size, h: size };
+}
+let fonts = null;
+async function save(btn) {
+  const m = model(); if ($('acts').hidden) return;
+  try {
+    fonts ||= fetch('data/report-fonts.json').then((r) => (r.ok ? r.json() : Promise.reject())); const f = await fonts, d = new Date(), two = (x) => String(x).padStart(2, '0');
+    const url = URL.createObjectURL(new Blob([Report.pdf(m, f, await photo())], { type: 'application/pdf' }));
+    Object.assign(document.createElement('a'), { href: url, download: `cookie-report-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.pdf` }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000); flash(btn, 'Downloaded');
+  } catch { fonts = null; flash(btn, 'It didn\'t work. Try again'); }
+}
+document.querySelectorAll('[data-save]').forEach((b) => b.addEventListener('click', () => save(b)));
 document.addEventListener('hibc:level', run);
 /* the list of known cookies is 370 KB, so it is fetched when the checker comes near the screen.
    The font of the results comes with it, so that typing never starts a request */

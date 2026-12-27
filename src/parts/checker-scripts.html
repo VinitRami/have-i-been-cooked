@@ -1,9 +1,11 @@
 <script src="engine.js"></script>
 <script src="cards.js"></script>
+<script src="pdf.js"></script>
+<script src="report.js"></script>
 <script src="checker.js"></script>
 <script>
-/* when one of the three files above is missing, a clear message takes the place of a box that does nothing */
-const checkerWorks = (() => { try { return !!(Cooked && Cards && Checker); } catch { return false; } })();
+/* when one of the files above is missing, a clear message takes the place of a box that does nothing */
+const checkerWorks = (() => { try { return !!(Cooked && Cards && Pdf && Report && Checker); } catch { return false; } })();
 if (!checkerWorks) {
   document.getElementById('bench').hidden = true; document.getElementById('broken').hidden = false;
   document.getElementById('again').addEventListener('click', () => location.reload());

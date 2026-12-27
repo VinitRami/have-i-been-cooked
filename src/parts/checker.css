@@ -29,6 +29,39 @@
 .tally{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--ink2)}
 .tally b{color:var(--ink);font-variant-numeric:tabular-nums}
 
+.acts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:4px}
+.plain{font:600 15px var(--sans);color:var(--ink);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
+
+/* the report: one sheet of paper on top of the page */
+.report{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0 var(--padr) 56px var(--padl);border:0;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+html:has(.report[open]){overflow:hidden}
+.rbar{position:sticky;top:0;z-index:2;max-width:920px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:max(12px,env(safe-area-inset-top,0px)) 0 12px;background:var(--bg)}
+.sheet{max-width:920px;margin:4px auto 0;padding:clamp(18px,5vw,56px);border-radius:20px;background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 30px 70px -40px var(--shadow)}
+.mast{display:flex;flex-wrap:wrap;gap:2px 20px;justify-content:space-between;padding-bottom:12px;border-bottom:1.5px solid var(--ink);font-size:15px}.mast span{color:var(--ink2);overflow-wrap:anywhere}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px 32px;align-items:center;padding:28px 0 8px}
+.rv img{width:100%;height:auto;transform:scale(1.18)}
+.rv h2{font-size:clamp(40px,6vw,72px);font-weight:850;font-stretch:72%;line-height:.96}.rv p{margin-top:12px;font-size:18px;max-width:30em}
+.rc{display:flex;flex-wrap:wrap;gap:12px 36px;margin:22px 0 0}.rc div{display:flex;flex-direction:column}
+.rc dd{margin:0;font-size:38px;font-weight:850;font-stretch:72%;line-height:1}.rc dt{font-size:14.5px;color:var(--ink2);margin-top:4px}
+.rc .high dd{color:var(--cook)}.rc .medium dd{color:var(--toast)}.rc .zero dd{color:var(--ink3)}
+.sheet section{margin-top:44px;padding-top:20px;border-top:1.5px solid var(--ink)}
+.sheet h3{font-size:clamp(26px,3vw,34px);font-weight:850;font-stretch:74%;line-height:1.05}
+.sheet h4,.sheet h5{margin:0;font-size:18px;font-weight:700;line-height:1.3}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.who code{background:var(--sunk);font-size:14px;padding:2px 8px}
+.rt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 40px;margin-top:20px}
+.rt ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:16px}
+.rx{list-style:none;margin:8px 0 0;padding:0}.rx li{padding:14px 0;border-top:1px solid var(--hair)}.rx li:first-child{border:0}
+.rk{padding:22px 0;border-top:1px solid var(--hair)}.rk:first-of-type{border:0}.rk:last-child{padding-bottom:0}
+.rk h4{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-family:var(--mono);font-weight:600;font-size:20px;overflow-wrap:anywhere}
+.rk p{margin-top:8px;font-size:16px;max-width:46em}
+.rf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px;margin:16px 0 0}
+.rf dt{font-size:14px;color:var(--ink2)}.rf dd{margin:2px 0 0;font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.rf .bad{color:var(--cook)}
+.ri{margin-top:20px}.ri h5{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.ri p{color:var(--ink2);margin-top:6px}.ri .do{color:var(--ink);font-weight:600}
+.fixed code{display:block;margin-top:6px;padding:12px 14px;border-radius:10px;font-size:14px}
+.ra p{margin-top:10px;font-size:16px;color:var(--ink2);max-width:46em}
+@media (max-width:640px){.rv{grid-template-columns:minmax(0,1fr)}.rv img{max-width:210px;margin:0 auto;order:-1}.rf{grid-template-columns:repeat(2,minmax(0,1fr))}.sheet{border-radius:16px}}
+@media print{html:has(.report[open]){color-scheme:light;overflow:visible}.rbar{display:none}html:has(.report[open]) body *:not(:has(.report[open])):not(.report,.report *){display:none}.report{position:static;height:auto;overflow:visible;padding:0}.sheet{padding:0;box-shadow:none}.rk,.rt>div,.rx li,.ra{break-inside:avoid}.sheet h3{break-after:avoid}}
+
 .cards{display:grid;gap:22px;margin-top:22px}
 .c{background:var(--paper);border-radius:20px;box-shadow:0 0 0 1px var(--hair);padding:clamp(18px,2.6vw,32px)}
 .c>header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
