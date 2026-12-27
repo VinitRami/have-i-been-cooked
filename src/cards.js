@@ -39,7 +39,7 @@ const STEPS = {
   functional: [['You can leave it. If you delete it, the website may forget things like your shopping cart.'], ['Don\'t put readable data in the value. Use HttpOnly unless a script needs to read it.']],
   consent: [['You can leave it. If you delete it, the website will show the cookie message again.', 'To change your answer, look for a link like "Cookie settings" at the bottom of the website.'], ['Read it before you load analytics or ad scripts.', 'Ask again when you add a new vendor or purpose.']],
   preferences: [['You can leave it. If you delete it, the website will ask you again.'], ['It holds no secret. Keep it small, because the browser sends it with every request.']],
-  unknown: [['An unknown name is not a bad sign. Most websites use their own names.', 'To check it fully, copy its whole row from the F12 table and paste it here.', 'If you are not sure, delete the website\'s data. The worst that can happen is that you have to log in again.'], ['Paste the full Set-Cookie line to check the flags and the value.', 'If this is your cookie, write down what it is for and how long it lasts.']],
+  unknown: [['An unknown name is not a bad sign. Most websites use their own names.', 'If you have the cookie table open, you can paste its whole row here. Then the checker can tell you more.', 'If you are not sure, delete the website\'s data. The worst that can happen is that you have to log in again.'], ['Paste the full Set-Cookie line to check the flags and the value.', 'If this is your cookie, write down what it is for and how long it lasts.']],
 };
 /* a login cookie of a website we know by name */
 const LOGIN = (k) => {
@@ -53,17 +53,21 @@ const LOGIN = (k) => {
 /* one line that says what the cookie is. The own list has a sentence for each cookie, in simple words */
 const titleOf = (p, row, known) => known ? known.title : { marketing: `${row?.platform} can use it to track you.`, analytics: 'It counts your visits.', login: 'It probably keeps you logged in.', security: 'It protects the website.', preferences: 'It remembers your choice.', consent: 'It remembers your cookie choice.', functional: 'It helps the website work.', unknown: 'This cookie is not on the list.' }[p];
 const aboutOf = (p, row) => (row?.own ? row.text : L(ABOUT[p]));
-/* the locks are in the F12 table and not in the text, so the person copies them by hand */
+/* the safety locks are in the cookie table and not in the text. The result comes without them, so this part is closed at the start.
+   Every answer starts at "Not sure": an open answer stays open, and it is never read as "this lock is missing" */
+const LOCKS = [
+  ['httpOnly', 'HttpOnly', ['Stops code on the page from reading the cookie.', 'Hides the cookie from document.cookie.'], [['1', 'Yes'], ['0', 'No']]],
+  ['secure', 'Secure', ['The browser sends the cookie only over a safe connection.', 'Sent over HTTPS only.'], [['1', 'Yes'], ['0', 'No']]],
+  ['sameSite', 'SameSite', ['Stops other websites from using the cookie in the background.', 'Controls cross-site requests. Empty means that the website did not set it.'], [['Lax', 'Lax'], ['Strict', 'Strict'], ['None', 'None'], ['0', 'Empty']]],
+];
 const lockForm = (name, c = {}) => {
-  /* nothing is chosen at the start: an empty box would say "no lock" when the person has not looked yet */
-  const pick = (key, label) => `<div class="pick" role="radiogroup" aria-label="${label}"><b>${label}</b>${[['1', 'Tick', true], ['0', 'Empty', false]].map(([v, w, on]) => `<label class="check"><input type="radio" name="${key}" value="${v}"${c.told && c[key] === on ? ' checked' : ''}><span>${w}</span></label>`).join('')}</div>`;
-  return `<form class="locks" data-locks="${esc(name)}" novalidate><h3>${c.told ? 'Checked with these locks' : 'Which locks does it have?'}</h3><p>${c.told ? 'You copied them from the F12 table. The checker doesn\'t know how long the cookie stays or where it is sent.' : 'Look at this cookie\'s row in the F12 table and copy what you see in three columns.'}</p><div class="lk">
-      ${pick('httpOnly', 'HttpOnly')}
-      ${pick('secure', 'Secure')}
-      <label class="pick"><b>SameSite</b><select class="fi" name="sameSite">${[['', 'Choose'], ['0', 'Empty'], ['Lax', 'Lax'], ['Strict', 'Strict'], ['None', 'None']].map(([v, w]) => `<option value="${v}"${c.told && (c.sameSite || '0') === v ? ' selected' : ''}>${w}</option>`).join('')}</select></label></div>
-      <p class="err" role="alert"></p>
-      <button class="btn pri sm" type="submit">${c.told ? 'Check again' : 'Check the locks'}</button></form>`;
+  const open = c.told ? Cooked.unseen(c) : [], now = (k) => (!c.told || open.includes(k.toLowerCase()) ? '' : k === 'sameSite' ? c.sameSite || '0' : c[k] ? '1' : '0');
+  return `<details class="locks" data-lock="${esc(name)}"${c.told ? ' open' : ''}><summary><span class="lh"><b>${c.told ? 'Its safety locks' : 'Check its safety locks too'}</b><span class="tag">${c.told ? `${3 - open.length} of 3 checked` : 'Optional'}</span></span><span class="pl" aria-hidden="true"></span></summary>
+    <form data-locks="${esc(name)}" novalidate><p>${L(['You don\'t need to do this. If you have the cookie table open, look at this cookie\'s row. A tick means Yes. If you can\'t find something, leave it at Not sure.', 'You don\'t need this for the result above. Copy the flags from the cookie table, or paste the whole row in the box. Leave out what you don\'t know.'])} <a href="#how-to">Where is the table?</a></p>
+      ${LOCKS.map(([key, label, text, opts]) => `<div class="lk" role="radiogroup" aria-label="${label}"><div><b>${label}</b><span>${esc(L(text))}</span></div><div class="pick">${[...opts, ['', 'Not sure']].map(([v, w]) => `<label class="check"><input type="radio" name="${key}" value="${v}"${now(key) === v ? ' checked' : ''}><span>${w}</span></label>`).join('')}</div></div>`).join('')}
+      <div class="lgo"><button class="btn sec sm" type="submit">${c.told ? 'Check again' : 'Check the locks'}</button><p class="lmsg" role="status"></p></div></form></details>`;
 };
+const stepList = (step) => `<ol class="steps">${STEPS[step][T()].map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
 /* what each part of the line means */
 const piece = (a, c) => {
   if (a.state === 'overridden') return ['Not used. A later part of the line replaces it.', 'Not used. The last one of the same kind wins, and Max-Age beats Expires.'];
@@ -107,7 +111,7 @@ const card = (r, i, opts = {}) => {
   const c = r.cookie, name = c.name || 'No name', m = Cooked.mend(r), t = T(), ask = !c.known && !!name && !!(r.login || r.known);
   const facts = c.keep && factsOf(r);
   const keep = ask || c.told ? null
-    : c.loose ? ['na', ['The safety locks were not checked', 'Flags not given'], ['They matter most for cookies that keep you logged in, and this one doesn\'t look like a login.', 'To check them, paste the row from the Cookies table in DevTools or the Set-Cookie line.']]
+    : c.loose ? ['na', ['The safety locks were not checked', 'Flags not given'], ['They matter most for cookies that keep you logged in, and this one doesn\'t look like a login.', 'This one doesn\'t look like a login. If you want them checked, paste the row from the cookie table in DevTools or the Set-Cookie line.']]
     : !c.known ? ['na', ['Only the name and value can be seen here', 'Name and value only'], ['This text doesn\'t include the safety locks. Paste the Set-Cookie line to check them.', 'A Cookie header and document.cookie don\'t include flags. Paste the Set-Cookie line for the full check.']]
     : !c.keep ? ['no', ['The browser refuses this cookie', `Refused: ${c.why}`], WHY[c.why]]
       : c.deletes ? ['na', ['This deletes the cookie', 'Deletion'], ['Its end date has passed, so the browser removes it. Websites do this when you log out.', 'The expiry is in the past, so the browser removes any stored cookie with the same name, domain and path.']]
@@ -116,10 +120,10 @@ const card = (r, i, opts = {}) => {
   return `<article class="c" aria-labelledby="c${i}"><header><${opts.live ? 'h3' : 'h2'} class="cn" id="c${i}">${esc(cut(name, 80))}</${opts.live ? 'h3' : 'h2'}><span class="tag">${esc(tagOf(r))}</span></header>
     <p class="what">${esc(whatOf(r))}</p>
     ${opts.live || !keep ? '' : `<div class="keep ${keep[0]}"><b>${esc(L(keep[1]))}</b>${esc(L(keep[2]))}</div>`}
-    ${ask || c.told ? lockForm(name, c) : ''}
     ${facts ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\./g, '.<wbr>')}</dd></div>`).join('')}</dl>` : ''}
     ${r.findings.length ? `<ul class="fd">${r.findings.map((f) => `<li><h3><span class="tag ${f.sev}">${esc(L(SEV[f.sev]))}</span>${esc(L(f.t))}</h3><p>${esc(L(f.d))}</p>${f.fix ? `<p class="do">${esc(L(f.fix))}</p>` : ''}</li>`).join('')}</ul>` : ''}
     ${m ? `<div class="mend"><header><h3>${t ? 'Fixed header' : 'The fixed line'}</h3><span class="diff">${m.changes.map((x) => `<span>${esc(x)}</span>`).join(' ')}</span><button type="button" data-copy="${esc(m.line)}">Copy</button></header><pre>${esc(m.line)}</pre><p>${t ? 'Put your own value back in. Test it on a staging site first.' : 'This is for the person who runs the website. The value is left out.'}</p></div>` : ''}
+    ${ask || c.told ? stepList(r.known && !r.known.key ? 'part' : 'login') + lockForm(name, c) : ''}
     ${opts.extra ? opts.extra(r, i) : ''}
     ${!opts.live && c.known && !c.told && (c.attrs.length || missing.length) ? `<details class="pieces" ${t ? 'open' : ''}><summary>What each part means<span class="pl" aria-hidden="true"></span></summary><ul class="pc">
       <li><code>${esc(cut(name, 60))}=${esc(Cooked.mask(c.value))}</code><p>${esc(L(['The name and the value. The value is hidden here.', `Name and value. The value is hidden and has ${c.value.length} characters.`]))}</p></li>
@@ -137,8 +141,8 @@ const nameCard = (name, rows) => {
   return { p, row, title, sum: known ? known.sum : row?.own ? row.text : ABOUT[p], tag: known ? known.tag : PURPOSE[p], full: tag, about, facts, step, html: `<article class="c"><header><h2 class="cn">${esc(cut(name, 80))}</h2><span class="tag">${esc(tag)}</span></header>
     <p class="what">${esc(about)}</p>
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-    ${p === 'login' ? lockForm(name) : ''}
-    <ol class="steps">${STEPS[step][t].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></article>` };
+    ${stepList(step)}
+    ${p === 'login' ? lockForm(name) : ''}</article>` };
 };
 return { T, L, esc, cut, cap, plural, WHY, SEV, PURPOSE, ABOUT, STEPS, LOGIN, titleOf, aboutOf, whatOf, tagOf, factsOf, card, nameCard };
 })();

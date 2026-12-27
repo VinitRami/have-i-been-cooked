@@ -5,7 +5,6 @@
 .ah .lede{font-size:clamp(18px,1.7vw,21px);margin-top:22px;max-width:30em}
 .ah figure{margin:0;position:relative}
 .ah figure img{width:100%;aspect-ratio:1;object-fit:contain;margin:-10% 0 -8%}
-.ah figcaption{font-size:13.5px;color:var(--ink2);border-top:1px solid var(--hair);padding-top:10px}
 .blk{padding-block:clamp(56px,7vw,96px)}
 /* the rule between sections starts and ends where the text does */
 .ah,.blk{position:relative}.ah::after,.blk:not(.maker)::after{content:"";position:absolute;left:var(--padl);right:var(--padr);bottom:0;height:1px;background:var(--hair)}
@@ -68,7 +67,7 @@
 <div class="wrap ah">
 <div><h1>Why I made this cookie checker</h1>
 <p class="lede">Websites save cookies in your browser, and most people never look at them. Give Have I Been Cooked? one of those cookies and it tells you what the cookie is for and if the website is careful with your data.</p></div>
-<figure><img src="img/cookie-toasted-br.webp" srcset="img/cookie-toasted-br-600.webp 600w, img/cookie-toasted-br-840.webp 840w, img/cookie-toasted-br.webp 1200w" sizes="(max-width:960px) 420px, 520px" width="1200" height="1200" alt="A golden chocolate chip cookie, lit from the lower right." loading="eager" decoding="async"><figcaption>The cookie pictures on this website were made in Blender, a free 3D program.</figcaption></figure>
+<figure><img src="img/cookie-toasted-br.webp" srcset="img/cookie-toasted-br-600.webp 600w, img/cookie-toasted-br-840.webp 840w, img/cookie-toasted-br.webp 1200w" sizes="(max-width:960px) 420px, 520px" width="1200" height="1200" alt="A golden chocolate chip cookie, lit from the lower right." loading="eager" decoding="async"></figure>
 </div>
 
 <section class="wrap blk two" aria-labelledby="h-why">
@@ -111,7 +110,8 @@
 <h2 id="h-log">What works now and what comes next</h2>
 <ol class="log">
 <li><span class="v">Now<small>On this website</small></span><ul>
-<li>The <a href="check.html">cookie checker</a>. You can paste a cookie's name, its row from the F12 table or a full response.</li>
+<li>The <a href="check.html">cookie checker</a>. You can paste a cookie's name, its row from the browser's cookie table or a full response.</li>
+<li>A <a href="guide.html">guide</a> with the steps for every device and an explanation of the cookie table.</li>
 <li>A fixed version of the line, for people who run a website.</li>
 <li>A switch on every page between simple words and technical details.</li>
 </ul></li>

@@ -12,7 +12,7 @@ function build(r, rows, say) {
     const m = Cooked.mend(x), no = x.login ? 1 : 0; // a missing lock is only bad news for a login
     return {
       name, tag: tagOf(x), about: whatOf(x), facts: c.keep ? factsOf(x) : [], step: !c.keep ? null : x.login && x.known && !x.known.key ? 'part' : x.purpose,
-      locks: !c.known ? (x.login || x.known ? 0 : null) : [['HttpOnly', c.httpOnly ? 'Yes' : 'No', no && !c.httpOnly], ['Secure', c.secure ? 'Yes' : 'No', no && !c.secure], ['SameSite', c.blind.includes('samesite') ? 'Not copied' : c.sameSite || 'Not set', 0]],
+      locks: !c.known ? (x.login || x.known ? 0 : null) : [['HttpOnly', 'httponly', c.httpOnly ? 'Yes' : 'No', no && !c.httpOnly], ['Secure', 'secure', c.secure ? 'Yes' : 'No', no && !c.secure], ['SameSite', 'samesite', c.sameSite || 'Not set', 0]].map(([w, k, v, bad]) => (c.blind.includes(k) ? [w, 'Not checked', 0] : [w, v, bad])),
       refused: c.keep ? '' : L(WHY[c.why]), found: x.findings.map((f) => ({ sev: f.sev, word: L(SEV[f.sev]), title: L(f.t), text: L(f.d), fix: f.fix ? L(f.fix) : '' })), line: m ? m.line : '',
     };
   });
@@ -29,7 +29,7 @@ function build(r, rows, say) {
     words: { todo: t ? 'Good practice' : 'What you can do', fixes: 'What the website should change', cookies: cookies.length === 1 ? 'The cookie' : `The ${cookies.length} cookies`, about: 'About this report' },
     about: [
       `This report was made on the device where the cookies were checked. The values of the cookies are left out.${r.cut ? ' The pasted text was too long, so only the first part was read.' : ''}`,
-      ...(open.length ? [`The safety locks were not checked for ${cut(open.join(', '), 300)}. Copy them from the F12 table to get the full result.`] : []),
+      ...(open.length ? [`The safety locks were not checked for ${cut(open.join(', '), 300)}. That part is optional. You can add them on the website, under the result.`] : []),
       'It covers only what was pasted. It can\'t see the website\'s server or its other cookies.',
     ],
   };

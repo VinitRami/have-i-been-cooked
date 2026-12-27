@@ -6,7 +6,7 @@ const { T, L, esc, cut, plural, WHY, SEV, PURPOSE, LOGIN, titleOf, aboutOf, card
 const src = $('src'), host = $('host');
 
 let rows = null, psl = null, last = null, listFailed = false;
-const locks = new Map(); // cookie name -> the locks copied from the F12 table
+const locks = new Map(); // cookie name -> the locks that the person looked up in the cookie table. This is optional
 const suffix = (h) => (psl ? psl.getPublicSuffix(h, { allowPrivateDomains: true }) === h || !h.includes('.') : Cooked.isSuffix(h));
 /* the full public-suffix list is only worth its weight when a Domain is being checked */
 const needPsl = () => { if (psl !== null || !/domain\s*=/i.test(src.value)) return; psl = false; const s = document.createElement('script'); s.src = 'vendor/tldts.js'; s.onload = () => { psl = window.tldts || false; run(); }; s.onerror = () => { psl = false; }; document.head.append(s); };
@@ -16,6 +16,14 @@ const say = (head, sum, colour, tally) => { const v = $('verdict'); if (v.textCo
 
 /* every value in the box that is still readable, longest first, so one value that sits inside another is not left half shown */
 const secrets = (r) => [...new Set([...r.reports.filter((x) => !x.inside.placeholder).map((x) => x.cookie.value), ...r.loose].flatMap((v) => [v, v.replace(/%3B/g, ';')]))].filter((v) => v && v !== '<value>').sort((a, b) => b.length - a.length);
+/* "How to use it" starts with the steps for the device that opened the page. An iPad says it is a Mac, but a Mac has no touch screen */
+{
+  const ua = navigator.userAgent, on = navigator.userAgentData?.platform || navigator.platform || '', d = /android/i.test(ua) ? 'and' : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(on) && navigator.maxTouchPoints > 1) ? 'ios' : /mac/i.test(on) ? 'mac' : /linux|cros|chrome ?os/i.test(on) ? 'lin' : 'win';
+  const pick = document.querySelector(`.dev [value=${d}]`); if (pick) pick.checked = true;
+}
+const reopen = (names) => $('cards').querySelectorAll('[data-lock]').forEach((x) => { if (names.includes(x.dataset.lock)) x.open = true; });
+/* what was looked at, when some of the locks are still open */
+const half = (r) => { const c = r.reports.length === 1 && r.reports[0].cookie, open = c && c.told ? Cooked.unseen(c) : [], w = (a) => [['httponly', 'HttpOnly'], ['secure', 'Secure'], ['samesite', 'SameSite']].filter(([k]) => a(k)).map((x) => x[1]).join(' and '); return open.length ? `You checked ${w((k) => !open.includes(k))}. ${w((k) => open.includes(k))} ${open.length === 1 ? 'was' : 'were'} not checked.` : 'This text doesn\'t include the safety locks, so they were not checked.'; };
 function run() {
   clearTimeout(wait); wait = 0;
   const h = host.value.trim() ? Cooked.readHost(host.value) : null;
@@ -29,22 +37,23 @@ function run() {
   suggest(r);
   if (r.kind === 'empty') { box.innerHTML = ''; show('raw'); return say('Nothing to check yet.', 'Paste a cookie or type its name to see the result here.', 'var(--ink2)'); }
   if (r.kind === 'export') { box.innerHTML = '<div class="warnbox" role="alert"><b>Stop. This file can open your accounts</b>It looks like a full export of your cookies. Anyone who has it can log in as you on every website in it, without a password. The checker did not read the cookies in it or send them anywhere. Delete the file and clear this box. If you have given it to anyone, log out of those websites on all your devices.</div>'; show('cooked'); return say('Don\'t share this.', 'This file works like a set of keys to your accounts.', 'var(--cook)'); }
-  if (r.kind === 'site') { box.innerHTML = `<article class="c"><header><h2 class="cn">${esc(cut(r.name, 80))}</h2><span class="tag">Web address</span></header><p class="what">${T() ? 'Browsers don\'t let one website read another website\'s cookies. You can get them yourself in two ways.' : 'Browsers don\'t let this page see another website\'s cookies. The browser extension will be able to do that, and it is coming soon. For now, you can look them up yourself.'}</p><ol class="steps">${(T() ? [`Run <code>curl -sI https://${esc(r.name)} | grep -i set-cookie</code> and paste the output here.`, 'Or open DevTools on the website, go to Network, click the first request and copy the set-cookie response headers. Here you can also find cookies set after a redirect or a login.'] : ['Open the website on a computer and press F12.', 'Choose <em>Application</em>, then <em>Cookies</em>, then click the website.', 'Copy any name you see there and paste it in the box above.']).map((x) => `<li>${x}</li>`).join('')}</ol></article>`; show('raw', true); return say('That is a website, not a cookie.', 'The steps below show how to find its cookies.', 'var(--ink2)'); }
+  if (r.kind === 'site') { box.innerHTML = `<article class="c"><header><h2 class="cn">${esc(cut(r.name, 80))}</h2><span class="tag">Web address</span></header><p class="what">${T() ? 'Browsers don\'t let one website read another website\'s cookies. You can get them yourself in two ways.' : 'Browsers don\'t let this page see another website\'s cookies. The browser extension will be able to do that, and it is coming soon. For now, you can look them up yourself.'}</p><ol class="steps">${(T() ? [`Run <code>curl -sI https://${esc(r.name)} | grep -i set-cookie</code> and paste the output here.`, 'Or open DevTools on the website, go to Network, click the first request and copy the set-cookie response headers. Here you can also find cookies set after a redirect or a login.'] : ['Open the website and find the name of a cookie. <a href="#how-to">These are the steps for your device</a>.', 'Copy the name and paste it in the box above.']).map((x) => `<li>${x}</li>`).join('')}</ol></article>`; show('raw', true); return say('That is a website, not a cookie.', 'The steps below show how to find its cookies.', 'var(--ink2)'); }
   if (r.kind === 'none') { box.innerHTML = ''; show('raw', true); return say('No cookie found.', 'Type the name of a cookie. The steps below show where to find it.', 'var(--ink2)'); }
   if (r.kind === 'value') { box.innerHTML = valueCard(r.loose[0]); show('raw', true); return say('This looks like a value.', 'The checker needs the name of the cookie. You can leave the value out.', 'var(--ink2)'); }
-  if (r.kind === 'name') { const n = nameCard(r.name, rows); box.innerHTML = n.html; show(n.p === 'marketing' ? 'toasted' : 'raw', n.p === 'unknown'); return say(n.title, n.row && n.p !== 'login' ? `Set by ${n.row.platform}. See below for what you can do.` : L(n.sum), n.p === 'marketing' ? 'var(--toast)' : '', n.p === 'unknown' && !rows ? esc(listFailed ? 'The list of known cookies did not load, so this is a guess from the name.' : 'Loading the list of known cookies…') : ''); }
+  if (r.kind === 'name') { const n = nameCard(r.name, rows), opened = [...box.querySelectorAll('[data-lock][open]')].map((x) => x.dataset.lock); box.innerHTML = n.html; reopen(opened); show(n.p === 'marketing' ? 'toasted' : 'raw', n.p === 'unknown'); return say(n.title, n.row && n.p !== 'login' ? `Set by ${n.row.platform}. See below for what you can do.` : L(n.sum), n.p === 'marketing' ? 'var(--toast)' : '', n.p === 'unknown' && !rows ? esc(listFailed ? 'The list of known cookies did not load, so this is a guess from the name.' : 'Loading the list of known cookies…') : ''); }
   const v = r.verdict, only = r.reports.length === 1 && r.reports[0], bits = [`<span><b>${r.reports.length}</b> ${r.reports.length === 1 ? 'cookie' : 'cookies'}</span>`];
   if (v.refused) bits.push(`<span><b>${v.refused}</b> refused</span>`); if (r.skipped) bits.push(`<span><b>${r.skipped}</b> other ${r.skipped === 1 ? 'line' : 'lines'} skipped</span>`);
   if (r.bound) bits.push(`<span>${T() ? 'Device-bound session (DBSC) offered' : 'This login is tied to your device'}</span>`); if (r.cut) bits.push('<span>The text was too long, so only the first part was read</span>');
-  if (v.unknown && r.reports.some((x) => !x.cookie.known && x.login)) bits.push('<span>Locks not checked yet</span>');
+  if (v.unknown && r.reports.some((x) => !x.cookie.known && x.login)) bits.push('<span>Safety locks not checked</span>');
   show(v.done === 'refused' ? 'raw' : v.done, v.done === 'refused' || (v.done === 'raw' && v.unknown && only?.purpose === 'unknown'));
-  box.innerHTML = r.reports.map((x, i) => (x.cookie.bare && !x.cookie.told ? nameCard(x.cookie.name, rows).html : card(x, i))).join('');
+  const opened = [...box.querySelectorAll('[data-lock][open]')].map((x) => x.dataset.lock); // the reading level changed: what was open stays open
+  box.innerHTML = r.reports.map((x, i) => (x.cookie.bare && !x.cookie.told ? nameCard(x.cookie.name, rows).html : card(x, i))).join(''); reopen(opened);
   // a name and a value say what the cookie is, and nothing about its locks
   if (only && only.cookie.loose && !only.cookie.known && v.done === 'raw') { const k = only.known && LOGIN(only.known); return say(titleOf(only.purpose, only.row, k), k ? L(k.sum) : aboutOf(only.purpose, only.row), '', bits.slice(1).join('')); }
   say(...{
     cooked: ['Cooked.', `${plural(v.n.high, 'problem')} here can put your account or personal data at risk.`, 'var(--cook)'],
     toasted: ['Toasted.', `Nothing dangerous, but there ${v.n.medium === 1 ? 'is' : 'are'} ${plural(v.n.medium, 'thing')} you should know.`, 'var(--toast)'],
-    raw: v.unknown ? ['No problem found so far.', 'This text doesn\'t include the safety locks, so this is only half a check.', 'var(--raw)'] : ['Raw.', `${r.reports.length === 1 ? 'This cookie looks' : 'These cookies look'} fine.${v.n.info ? ` There ${v.n.info === 1 ? 'is a note' : 'are some notes'} below.` : ''}`, 'var(--raw)'],
+    raw: v.unknown ? ['No problem found so far.', half(r), 'var(--raw)'] : ['Raw.', `${r.reports.length === 1 ? 'This cookie looks' : 'These cookies look'} fine.${v.n.info ? ` There ${v.n.info === 1 ? 'is a note' : 'are some notes'} below.` : ''}`, 'var(--raw)'],
     refused: ['Not saved.', `The browser refuses ${r.reports.length === 1 ? 'this cookie, so it does' : 'all of these cookies, so they do'} nothing.`, 'var(--ink2)'],
   }[v.done], bits.join(''));
 }
@@ -54,7 +63,7 @@ const guess = (v) => GUESS.find(([re]) => re.test(v));
 function valueCard(v) {
   const g = guess(v), i = Cooked.inspect(v);
   const about = g ? g[1] : i.email ? 'It has your email address in it, and anyone who sees it can read that.' : i.format === 'jwt' ? 'It is a token (JWT). Websites often use one to keep you logged in, so don\'t send it to anyone.' : i.secret ? 'It is long and random. It could be the key to your account, so don\'t send it to anyone.' : 'A value alone doesn\'t say what the cookie is for.';
-  return `<article class="c"><header><h2 class="cn">A value without a name</h2></header><p class="what">${esc(about)}</p><ol class="steps"><li>Go back to the F12 table and find the same row.</li><li>Copy the name from the first column and paste it in the box above.</li><li>If you want the value checked too, paste the name first, then a space and the value.</li></ol></article>`;
+  return `<article class="c"><header><h2 class="cn">A value without a name</h2></header><p class="what">${esc(about)}</p><ol class="steps"><li>Go back to the cookie table and find the same row.</li><li>Copy the name from the first column and paste it in the box above.</li><li>If you want the value checked too, paste the name first, then a space and the value.</li></ol></article>`;
 }
 function suggest(r) {
   const box = $('sug'), q = r.kind === 'name' ? r.name.toLowerCase() : '';
@@ -92,22 +101,15 @@ async function put(text, btn) {
 }
 $('cards').addEventListener('submit', (e) => {
   const f = e.target.closest('[data-locks]'); if (!f) return;
-  e.preventDefault(); const name = f.dataset.locks;
-  const got = ['httpOnly', 'secure', 'sameSite'].map((k) => f.elements[k].value), open = got.flatMap((v, i) => (v ? [] : [i]));
-  [...f.querySelectorAll('[role=radiogroup], select')].forEach((x, i) => (open.includes(i) ? x.setAttribute('aria-invalid', 'true') : x.removeAttribute('aria-invalid')));
-  if (open.length) {
-    f.querySelector('.err').textContent = `Choose an answer for ${open.map((i) => ['HttpOnly', 'Secure', 'SameSite'][i]).join(' and ').replace(/ and (?=.* and )/, ', ')} first.`;
-    [...f.querySelectorAll('[role=radiogroup] [value="1"], select')][open[0]].focus(); return;
-  }
-  locks.set(name, { httpOnly: got[0] === '1', secure: got[1] === '1', sameSite: got[2] === '0' ? null : got[2] }); run();
-  // the form was drawn again, so the focus goes back to its button, and the answer comes into view
-  [...$('cards').querySelectorAll('[data-locks]')].find((x) => x.dataset.locks === name)?.querySelector('button').focus({ preventScroll: true });
+  e.preventDefault(); const name = f.dataset.locks, got = Object.fromEntries(['httpOnly', 'secure', 'sameSite'].map((k) => [k, f.elements[k].value]).filter(([, v]) => v)), n = Object.keys(got).length;
+  if (!n && !locks.has(name)) { f.querySelector('.lmsg').textContent = 'Every answer is at "Not sure", so the result stays the same.'; return; }
+  if (n) locks.set(name, Object.fromEntries(Object.entries(got).map(([k, v]) => [k, k === 'sameSite' ? (v === '0' ? null : v) : v === '1']))); else locks.delete(name);
+  run();
+  // the form was drawn again, so the focus goes back to it, and the answer comes into view
+  const again = [...$('cards').querySelectorAll('[data-lock]')].find((x) => x.dataset.lock === name); (again?.open ? again.querySelector('[type=submit]') : again?.querySelector('summary'))?.focus({ preventScroll: true });
   $('verdict').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
-$('cards').addEventListener('change', (e) => {
-  const f = e.target.closest('[data-locks]'); if (!f) return;
-  e.target.closest('[aria-invalid]')?.removeAttribute('aria-invalid'); if (!f.querySelector('[aria-invalid]')) f.querySelector('.err').textContent = '';
-});
+$('cards').addEventListener('change', (e) => { const m = e.target.closest('[data-locks]')?.querySelector('.lmsg'); if (m) m.textContent = ''; });
 $('cards').addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) put(b.dataset.copy, b); });
 /* the shared text never holds a value */
 $('copy').addEventListener('click', () => {

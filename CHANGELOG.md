@@ -1,5 +1,14 @@
 # Changes
 
+## 27 December 2026, fourth version
+
+- The questions about the safety locks are optional now. The result comes without them, they are closed at the start, and every answer can stay at "Not sure". You can also answer only one of them. The checker says which locks it checked and never calls an open one missing.
+- "How to use it" is new, under the checker. It has the steps for Windows, Mac, Linux, Chromebook, Android, iPhone and iPad, and it opens with the ones for your device. The pictures are real screenshots with made-up cookies.
+- [The guide](https://cooked.vinitrami.co.in/guide.html) is a new page. It explains every column of the cookie table, reads three rows as examples, and has things to try yourself. The technical version also covers the network tab, the terminal and the console.
+- You can switch between light and dark in the header now. The button is a cookie: whole, with crumbs around it like a sun, or bitten into a moon.
+- The rows that Safari copies are read in the right order. Safari puts Secure before HttpOnly.
+- The line about how the pictures were made is gone.
+
 ## 27 December 2026, third version
 
 - The form for the safety locks starts without answers. Before, a box that you left empty counted as "this cookie has no lock", so the checker could say "Cooked" about a safe cookie. Now you choose "Tick" or "Empty" for each lock, and the button tells you which answer is missing.

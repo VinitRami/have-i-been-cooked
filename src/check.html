@@ -10,8 +10,10 @@
 .rl{margin:0}
 .rl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 20px;padding:18px 0;border-top:1px solid var(--line)}
 .rl div:last-child{border-bottom:1px solid var(--line)}
-.rl dt{font-weight:800;font-stretch:80%;font-size:23px;line-height:1.2}.rl dd{margin:0;font-size:16px}
+.rl dt{font-weight:800;font-stretch:80%;font-size:23px;line-height:1.2}.rl dd{margin:0;font-size:16px}.rl em{font-style:normal;font-weight:600}
 .rl .c1{color:var(--cook)}.rl .c2{color:var(--toast)}.rl .c3{color:var(--raw)}
+/* the short list of columns, then the rules, share one look */
+.rules.cols{padding-bottom:0}.rules .btn{margin-top:22px}
 @media (max-width:920px){.rules{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.rl div{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -26,6 +28,19 @@
 <div class="wrap">
 <!--CHECKER|h2|eager-->
 </div>
+
+<section class="wrap rules cols" aria-labelledby="h-cols">
+<div><h2 id="h-cols">What the cookie table shows</h2><p class="intro">You only need the name for a result. The other columns tell you more about the cookie.</p><a class="btn sec" href="guide.html#columns" aria-label="Learn more about each column"><span>Learn more</span> <span class="ar" aria-hidden="true">→</span></a></div>
+<dl class="rl">
+<div><dt>Name</dt><dd class="lv"><span data-l="s">What the cookie is called. The checker uses it to tell you what the cookie is for.</span><span data-l="t">Together with Domain and Path it identifies the cookie, so one name can appear twice.</span></dd></div>
+<div><dt>Value</dt><dd class="lv"><span data-l="s">What the website saved in the cookie. For a login cookie this is as secret as a password, so don't show it to anyone.</span><span data-l="t">An ID, a signed token or plain text. Anyone who has the value of a session cookie can use the session.</span></dd></div>
+<div><dt>Domain</dt><dd class="lv"><span data-l="s">Which website gets the cookie. With a dot in front, as in .example.com, all its subdomains get it too.</span><span data-l="t">With a leading dot, every subdomain gets it. Without the dot, only that one host does.</span></dd></div>
+<div><dt>Expires</dt><dd class="lv"><span data-l="s">When your browser deletes the cookie. <em>Session</em> means when you close the browser.</span><span data-l="t"><em>Session</em> means that no Expires or Max-Age was set. Chrome and Firefox keep a cookie for 400 days at most.</span></dd></div>
+<div><dt>HttpOnly</dt><dd class="lv"><span data-l="s">A tick means that code on the page can't read the cookie. A login cookie needs this tick.</span><span data-l="t">Hidden from <code>document.cookie</code>, so injected code can't copy the value.</span></dd></div>
+<div><dt>Secure</dt><dd class="lv"><span data-l="s">A tick means that the cookie travels only over a safe connection (https). A login cookie needs this tick too.</span><span data-l="t">Sent over HTTPS only.</span></dd></div>
+<div><dt>SameSite</dt><dd class="lv"><span data-l="s">If other websites can use the cookie in the background. <em>Strict</em> and <em>Lax</em> stop this, and <em>None</em> allows it.</span><span data-l="t"><em>Strict</em> is same-site requests only. <em>Lax</em> also allows a normal link from another website. <em>None</em> allows everything and needs Secure. An empty cell means that it was not set.</span></dd></div>
+</dl>
+</section>
 
 <section class="wrap rules" aria-labelledby="h-rules">
 <div><h2 id="h-rules">How the result is decided</h2><p class="intro">The worst problem found decides the result. The rules are the same for every website.</p></div>
