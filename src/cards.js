@@ -54,11 +54,16 @@ const LOGIN = (k) => {
 const titleOf = (p, row, known) => known ? known.title : { marketing: `${row?.platform} can use it to track you.`, analytics: 'It counts your visits.', login: 'It probably keeps you logged in.', security: 'It protects the website.', preferences: 'It remembers your choice.', consent: 'It remembers your cookie choice.', functional: 'It helps the website work.', unknown: 'This cookie is not on the list.' }[p];
 const aboutOf = (p, row) => (row?.own ? row.text : L(ABOUT[p]));
 /* the locks are in the F12 table and not in the text, so the person copies them by hand */
-const lockForm = (name, c = {}) => `<form class="locks" data-locks="${esc(name)}"><h3>${c.told ? 'Checked with these locks' : 'Which locks does it have?'}</h3><p>${c.told ? 'You copied them from the F12 table. The checker doesn\'t know how long the cookie stays or where it is sent.' : 'Look at this cookie\'s row in the F12 table and copy what you see in three columns.'}</p><div class="lk">
-      <label class="check"><input type="checkbox" name="httpOnly"${c.told && c.httpOnly ? ' checked' : ''}><span>HttpOnly has a tick</span></label>
-      <label class="check"><input type="checkbox" name="secure"${c.told && c.secure ? ' checked' : ''}><span>Secure has a tick</span></label>
-      <label class="same"><span>SameSite says</span><select class="fi" name="sameSite">${[['', 'nothing'], ['Lax', 'Lax'], ['Strict', 'Strict'], ['None', 'None']].map(([v, w]) => `<option value="${v}"${c.told && (c.sameSite || '') === v ? ' selected' : ''}>${w}</option>`).join('')}</select></label></div>
+const lockForm = (name, c = {}) => {
+  /* nothing is chosen at the start: an empty box would say "no lock" when the person has not looked yet */
+  const pick = (key, label) => `<div class="pick" role="radiogroup" aria-label="${label}"><b>${label}</b>${[['1', 'Tick', true], ['0', 'Empty', false]].map(([v, w, on]) => `<label class="check"><input type="radio" name="${key}" value="${v}"${c.told && c[key] === on ? ' checked' : ''}><span>${w}</span></label>`).join('')}</div>`;
+  return `<form class="locks" data-locks="${esc(name)}" novalidate><h3>${c.told ? 'Checked with these locks' : 'Which locks does it have?'}</h3><p>${c.told ? 'You copied them from the F12 table. The checker doesn\'t know how long the cookie stays or where it is sent.' : 'Look at this cookie\'s row in the F12 table and copy what you see in three columns.'}</p><div class="lk">
+      ${pick('httpOnly', 'HttpOnly')}
+      ${pick('secure', 'Secure')}
+      <label class="pick"><b>SameSite</b><select class="fi" name="sameSite">${[['', 'Choose'], ['0', 'Empty'], ['Lax', 'Lax'], ['Strict', 'Strict'], ['None', 'None']].map(([v, w]) => `<option value="${v}"${c.told && (c.sameSite || '0') === v ? ' selected' : ''}>${w}</option>`).join('')}</select></label></div>
+      <p class="err" role="alert"></p>
       <button class="btn pri sm" type="submit">${c.told ? 'Check again' : 'Check the locks'}</button></form>`;
+};
 /* what each part of the line means */
 const piece = (a, c) => {
   if (a.state === 'overridden') return ['Not used. A later part of the line replaces it.', 'Not used. The last one of the same kind wins, and Max-Age beats Expires.'];
@@ -89,11 +94,11 @@ const inValue = (r) => {
 const card = (r, i, opts = {}) => {
   const c = r.cookie, name = c.name || 'No name', m = Cooked.mend(r), t = T(), known = r.known && LOGIN(r.known);
   const hid = (k) => !c.known || c.blind.includes(k), ask = !c.known && !!name && !!(r.login || r.known), none = c.told ? null : 'Not shown here';
-  const facts = c.keep && (c.loose && !c.told ? [r.row && ['Set by', r.row.platform], r.row?.kept && [t ? 'Declared lifetime' : 'Usually stays', r.row.kept], [t ? 'Value' : 'What\'s inside', L(inValue(r))]].filter(Boolean) : [
+  const facts = c.keep && (c.loose && !c.told ? [r.row && ['Set by', r.row.platform], r.row?.kept && [t ? 'Declared lifetime' : 'Usually stays', r.row.kept], !c.bare && [t ? 'Value' : 'What\'s inside', L(inValue(r))]].filter(Boolean) : [
     [t ? 'Lifetime' : 'Stays for', hid('life') ? none : cap(Cooked.human(c.life))],
     [t ? 'Scope' : 'Sent to', hid('scope') ? none : c.hostOnly ? (t ? 'Host-only' : 'This one address') : (t ? `*.${c.domain}` : `All of ${c.domain}`)],
     [t ? 'Cross-site' : 'Works from other sites', hid('samesite') ? none : c.partitioned ? 'Kept separate per site' : c.sameSite === 'None' ? 'Yes, always' : c.sameSite === 'Strict' ? 'Never' : c.sameSite === 'Lax' ? 'Only when you click a link' : (t ? 'Unset: Lax in Chromium only' : 'Depends on the browser')],
-    [t ? 'Value' : 'What\'s inside', L(inValue(r))],
+    [t ? 'Value' : 'What\'s inside', c.bare ? null : L(inValue(r))],
   ].filter((x) => x[1]));
   const keep = ask || c.told ? null
     : c.loose ? ['na', ['The safety locks were not checked', 'Flags not given'], ['They matter most for cookies that keep you logged in, and this one doesn\'t look like a login.', 'To check them, paste the row from the Cookies table in DevTools or the Set-Cookie line.']]

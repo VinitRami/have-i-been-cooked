@@ -42,9 +42,14 @@
 .locks{margin-top:18px;padding:18px;border-radius:14px;background:var(--bg);border:1px solid var(--hair)}
 .locks h3{font-size:20px;font-stretch:88%;line-height:1.2}
 .locks p{margin-top:6px;font-size:16px;color:var(--ink2);max-width:46em}
-.lk{display:flex;flex-wrap:wrap;gap:6px 32px;align-items:center;margin:12px 0 16px}
+.lk{display:grid;gap:4px;margin:12px 0 14px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;font-size:16px}.pick b{width:84px;font-weight:600}
+@media (max-width:420px){.lk{gap:10px}.pick b{width:100%}}
 .lk .check{min-height:44px;align-items:center;font-size:16px}
-.lk .same{display:flex;align-items:center;gap:12px;font-size:16px}
+.lk [type=radio],.lk [type=radio]::after{border-radius:50%}
+.lk [type=radio]::after{width:10px;height:10px;border:0;background:var(--bg);transform:scale(0)}.check [type=radio]:checked::after{transform:none}
+.pick[aria-invalid=true] input{border-color:var(--cook)}
+.locks .err{margin:0 0 14px;font-size:15px;color:var(--cook)}
 .lk select.fi{width:auto;min-width:128px;min-height:44px;padding-block:9px}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--hair)}
 .facts dt{font-size:14px;color:var(--ink2)}.facts dd{margin:2px 0 0;font-weight:700;font-size:16px;line-height:1.35;overflow-wrap:anywhere}

@@ -1,5 +1,10 @@
 # Changes
 
+## 27 December 2026, third version
+
+- The form for the safety locks starts without answers. Before, a box that you left empty counted as "this cookie has no lock", so the checker could say "Cooked" about a safe cookie. Now you choose "Tick" or "Empty" for each lock, and the button tells you which answer is missing.
+- If you gave only a name, the result has no line about the value.
+
 ## 27 December 2026, second version
 
 - You can now paste a cookie the way you copy it from the F12 table: a name and a value with a space, a tab, a new line or nothing between them, several names at once, or a whole row. Before, the checker said "No cookie found".

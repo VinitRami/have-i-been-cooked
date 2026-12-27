@@ -6,7 +6,7 @@ const { T, L, esc, cut, plural, WHY, SEV, PURPOSE, LOGIN, titleOf, aboutOf, card
 const src = $('src'), host = $('host');
 
 let rows = null, psl = null, last = null, listFailed = false;
-const locks = new Map(); // cookie name -> the ticks copied from the F12 table
+const locks = new Map(); // cookie name -> the locks copied from the F12 table
 const suffix = (h) => (psl ? psl.getPublicSuffix(h, { allowPrivateDomains: true }) === h || !h.includes('.') : Cooked.isSuffix(h));
 /* the full public-suffix list is only worth its weight when a Domain is being checked */
 const needPsl = () => { if (psl !== null || !/domain\s*=/i.test(src.value)) return; psl = false; const s = document.createElement('script'); s.src = 'vendor/tldts.js'; s.onload = () => { psl = window.tldts || false; run(); }; s.onerror = () => { psl = false; }; document.head.append(s); };
@@ -89,10 +89,20 @@ async function put(text, btn) {
 $('cards').addEventListener('submit', (e) => {
   const f = e.target.closest('[data-locks]'); if (!f) return;
   e.preventDefault(); const name = f.dataset.locks;
-  locks.set(name, { httpOnly: f.elements.httpOnly.checked, secure: f.elements.secure.checked, sameSite: f.elements.sameSite.value || null }); run();
+  const got = ['httpOnly', 'secure', 'sameSite'].map((k) => f.elements[k].value), open = got.flatMap((v, i) => (v ? [] : [i]));
+  [...f.querySelectorAll('[role=radiogroup], select')].forEach((x, i) => (open.includes(i) ? x.setAttribute('aria-invalid', 'true') : x.removeAttribute('aria-invalid')));
+  if (open.length) {
+    f.querySelector('.err').textContent = `Choose an answer for ${open.map((i) => ['HttpOnly', 'Secure', 'SameSite'][i]).join(' and ').replace(/ and (?=.* and )/, ', ')} first.`;
+    [...f.querySelectorAll('[role=radiogroup] [value="1"], select')][open[0]].focus(); return;
+  }
+  locks.set(name, { httpOnly: got[0] === '1', secure: got[1] === '1', sameSite: got[2] === '0' ? null : got[2] }); run();
   // the form was drawn again, so the focus goes back to its button, and the answer comes into view
   [...$('cards').querySelectorAll('[data-locks]')].find((x) => x.dataset.locks === name)?.querySelector('button').focus({ preventScroll: true });
   $('verdict').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+$('cards').addEventListener('change', (e) => {
+  const f = e.target.closest('[data-locks]'); if (!f) return;
+  e.target.closest('[aria-invalid]')?.removeAttribute('aria-invalid'); if (!f.querySelector('[aria-invalid]')) f.querySelector('.err').textContent = '';
 });
 $('cards').addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) put(b.dataset.copy, b); });
 /* the shared text never holds a value */
