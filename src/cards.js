@@ -34,10 +34,20 @@ const STEPS = {
   marketing: [['When the website shows its cookie message, say no to advertising cookies.', 'You can also block them in Chrome. Go to Settings, Privacy and security, Third-party cookies.', 'It is safe to delete. It will come back on your next visit unless you do one of the two things above.'], ['Set it only after the visitor agrees.', 'If it comes from an embed, ask the vendor for a Partitioned version.', 'First-party cookies like _fbp still work when third-party cookies are blocked. Only consent stops them.']],
   analytics: [['It is mostly harmless. If you don\'t want to be counted, say no to analytics in the cookie message.', 'It is safe to delete. The website will count you as a new visitor.'], ['It usually needs consent in the EU and UK.', 'It often asks for two years. Chrome and most other browsers keep it for a much shorter time.']],
   login: [['Never send this cookie to anyone, even if they say they are from support. It works like your password.', 'Log out when you finish on a shared computer. That should end the login.', 'If you delete it, you are logged out. Nothing else changes.'], ['Always use HttpOnly, Secure and SameSite=Lax or Strict.', 'Use the __Host-Http- prefix if you can. Chrome 140 and Firefox 143 enforce it, and Safari ignores it.', 'You can also tie it to the device with DBSC (Chrome 145 on Windows, 147 on macOS).']],
+  part: [['Don\'t send it to anyone. Together with the other login cookies, it opens your account.', 'If you delete it, you may be logged out. Nothing else changes.'], ['Don\'t log it or share it, even if it proves nothing alone.', 'Some websites let scripts read this one on purpose. Then the other login cookies must have HttpOnly.']],
   security: [['Don\'t delete it. It protects you.', 'If you do delete it, a form may ask you to try again.'], ['Scripts must be able to read a double-submit CSRF token, so that is normal here.', 'Give it a short lifetime and tie it to the session.']],
   functional: [['You can leave it. If you delete it, the website may forget things like your shopping cart.'], ['Don\'t put readable data in the value. Use HttpOnly unless a script needs to read it.']],
   preferences: [['You can leave it. If you delete it, the website will ask you again.'], ['It holds no secret. Keep it small, because the browser sends it with every request.']],
   unknown: [['An unknown name is not a bad sign. Most websites use their own names.', 'To check it fully, paste the whole Set-Cookie line.', 'If you are not sure, delete the website\'s data. The worst that can happen is that you have to log in again.'], ['Paste the full Set-Cookie line to check the flags and the value.', 'If this is your cookie, write down what it is for and how long it lasts.']],
+};
+/* a login cookie of a website we know by name */
+const LOGIN = (k) => {
+  const who = k.who.join(' and '), one = k.who.length === 1;
+  if (k.common) return { title: 'It probably keeps you logged in.', sum: ABOUT.login, about: ABOUT.login.map((x) => `${x} ${who} ${one ? 'uses' : 'use'} this name for the login. Other websites do too.`), tag: PURPOSE.login };
+  const note = k.anyone ? ` This is what it does on ${k.home}. Other websites may use the same name for something else.` : '';
+  return k.key
+    ? { title: `It keeps you logged in to ${who}.`, sum: ['Anyone who has a copy can use your account without your password.', 'A login credential. Anyone who has it is logged in.'], about: [`It keeps you logged in to ${who}. Anyone who has a copy can use your account without your password.${note}`, `A login credential for ${who}. Anyone who has it is logged in.${note}`], tag: `${PURPOSE.login} · ${who}` }
+    : { title: `It is part of your ${who} login.`, sum: ['It works only together with other login cookies. Keep it private too.', 'Not enough alone. It goes with the other login cookies.'], about: [`It is part of your ${who} login. It works only together with other login cookies, but keep it private too.${note}`, `Part of the ${who} login. It is not enough alone, because the server also needs the other login cookies.${note}`], tag: `${PURPOSE.login} · ${who}` };
 };
 /* what each part of the line means */
 const piece = (a, c) => {
@@ -67,7 +77,7 @@ const inValue = (r) => {
 };
 /** opts.live: the cookie came from the browser itself, so there is no line to explain or refuse */
 const card = (r, i, opts = {}) => {
-  const c = r.cookie, name = c.name || 'No name', m = Cooked.mend(r), t = T();
+  const c = r.cookie, name = c.name || 'No name', m = Cooked.mend(r), t = T(), known = r.known && LOGIN(r.known);
   const facts = c.keep && [
     [t ? 'Lifetime' : 'Stays for', c.known ? cap(Cooked.human(c.life)) : 'Not shown here'],
     [t ? 'Scope' : 'Sent to', !c.known ? 'Not shown here' : c.hostOnly ? (t ? 'Host-only' : 'This one address') : (t ? `*.${c.domain}` : `All of ${c.domain}`)],
@@ -79,8 +89,8 @@ const card = (r, i, opts = {}) => {
       : c.deletes ? ['na', ['This deletes the cookie', 'Deletion'], ['Its end date has passed, so the browser removes it. Websites do this when you log out.', 'The expiry is in the past, so the browser removes any stored cookie with the same name, domain and path.']]
         : ['', ['The browser saves this cookie', 'Accepted'], ['', c.script ? 'Set by script, so it can never be HttpOnly.' : `Stored as ${c.hostOnly ? 'a host-only' : 'a domain'} cookie.${c.prefix ? ` The ${c.prefix} prefix is valid.` : ''}`]];
   const missing = c.keep && c.known && r.login ? [!c.httpOnly && !c.script && ['HttpOnly', ['Missing. Any code on the page can read the login.', 'Missing. Scripts can read it.']], !c.secure && ['Secure', ['Missing. It can be sent over an unprotected connection.', 'Missing. It is also sent over http://.']], !c.sameSite && ['SameSite', ['Missing. Chrome, Edge and Brave use a safe setting on their own. Firefox and Safari don\'t.', 'Missing. Chromium 80+ uses Lax. Firefox and Safari have no such default.']]].filter(Boolean) : [];
-  return `<article class="c" aria-labelledby="c${i}"><header><${opts.live ? 'h3' : 'h2'} class="cn" id="c${i}">${esc(cut(name, 80))}</${opts.live ? 'h3' : 'h2'}><span class="tag">${esc(r.row && r.purpose !== 'login' ? `${PURPOSE[r.purpose]} · ${r.row.platform}` : PURPOSE[r.purpose])}</span></header>
-    <p class="what">${esc(r.row && r.purpose !== 'login' && r.row.text ? (t ? `${r.row.text} (Open Cookie Database)` : L(ABOUT[r.purpose])) : L(ABOUT[r.purpose]))}</p>
+  return `<article class="c" aria-labelledby="c${i}"><header><${opts.live ? 'h3' : 'h2'} class="cn" id="c${i}">${esc(cut(name, 80))}</${opts.live ? 'h3' : 'h2'}><span class="tag">${esc(known ? known.tag : r.row && r.purpose !== 'login' ? `${PURPOSE[r.purpose]} · ${r.row.platform}` : PURPOSE[r.purpose])}</span></header>
+    <p class="what">${esc(known ? L(known.about) : r.row && r.purpose !== 'login' && r.row.text ? (t ? `${r.row.text} (Open Cookie Database)` : L(ABOUT[r.purpose])) : L(ABOUT[r.purpose]))}</p>
     ${opts.live ? '' : `<div class="keep ${keep[0]}"><b>${esc(L(keep[1]))}</b>${esc(L(keep[2]))}</div>`}
     ${facts ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\./g, '.<wbr>')}</dd></div>`).join('')}</dl>` : ''}
     ${r.findings.length ? `<ul class="fd">${r.findings.map((f) => `<li><h3><span class="tag ${f.sev}">${esc(L(SEV[f.sev]))}</span>${esc(L(f.t))}</h3><p>${esc(L(f.d))}</p>${f.fix ? `<p class="do">${esc(L(f.fix))}</p>` : ''}</li>`).join('')}</ul>` : ''}
@@ -94,13 +104,13 @@ const card = (r, i, opts = {}) => {
 };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const nameCard = (name, rows) => {
-  const row = Cooked.lookup(name, rows), probe = Cooked.parseSetCookie(`${name}=<value>`), is = Cooked.classify(probe, Cooked.inspect('<value>'), row), t = T();
+  const row = Cooked.lookup(name, rows), probe = Cooked.parseSetCookie(`${name}=<value>`), is = Cooked.classify(probe, Cooked.inspect('<value>'), row, Cooked.knownLogin(name)), t = T(), known = is.known && LOGIN(is.known);
   const p = is.purpose === 'functional' && !row ? 'unknown' : is.purpose;
-  const title = { marketing: `${row?.platform} can use it to track you.`, analytics: 'It counts your visits.', login: 'It probably keeps you logged in.', security: 'It protects the website.', preferences: 'It remembers your choice.', functional: 'It helps the website work.', unknown: 'This cookie is not on the list.' }[p];
-  return { p, row, title, html: `<article class="c"><header><h2 class="cn">${esc(cut(name, 80))}</h2><span class="tag">${esc(row && p !== 'login' ? `${PURPOSE[p]} · ${row.platform}` : PURPOSE[p])}</span></header>
-    <p class="what">${esc(L(ABOUT[p]))}${row && row.text && p !== 'login' ? ` ${esc(t ? `Database entry: ${row.text}` : '')}` : ''}${row && row.anyone && p !== 'login' ? ` This is what it does on ${esc(row.home.split(' ')[0])}. Other websites may use the same name for something else.` : ''}</p>
+  const title = known ? known.title : { marketing: `${row?.platform} can use it to track you.`, analytics: 'It counts your visits.', login: 'It probably keeps you logged in.', security: 'It protects the website.', preferences: 'It remembers your choice.', functional: 'It helps the website work.', unknown: 'This cookie is not on the list.' }[p];
+  return { p, row, title, sum: known ? known.sum : ABOUT[p], tag: known ? known.tag : PURPOSE[p], html: `<article class="c"><header><h2 class="cn">${esc(cut(name, 80))}</h2><span class="tag">${esc(known ? known.tag : row && p !== 'login' ? `${PURPOSE[p]} · ${row.platform}` : PURPOSE[p])}</span></header>
+    <p class="what">${esc(L(known ? known.about : ABOUT[p]))}${row && row.text && p !== 'login' ? ` ${esc(t ? `Database entry: ${row.text}` : '')}` : ''}${row && row.anyone && p !== 'login' ? ` This is what it does on ${esc(row.home.split(' ')[0])}. Other websites may use the same name for something else.` : ''}</p>
     ${row && p !== 'login' ? `<dl class="facts"><div><dt>Set by</dt><dd>${esc(row.platform)}</dd></div><div><dt>${t ? 'Declared lifetime' : 'Usually stays'}</dt><dd>${esc(row.kept || 'Not stated')}</dd></div><div><dt>${t ? 'Match' : 'Kind'}</dt><dd>${esc(t ? (row.wildcard ? `Prefix ${row.name}*` : 'Exact name') : row.category)}</dd></div></dl>` : ''}
-    <ol class="steps">${STEPS[p][t].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></article>` };
+    <ol class="steps">${STEPS[known && !is.known.key ? 'part' : p][t].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></article>` };
 };
 return { T, L, esc, cut, cap, plural, WHY, SEV, PURPOSE, ABOUT, STEPS, card, nameCard };
 })();

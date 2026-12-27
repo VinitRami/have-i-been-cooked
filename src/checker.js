@@ -2,7 +2,7 @@
    What is typed stays in the box: it is never put in the address, in storage or in a request. */
 const Checker = (() => {
 const $ = (id) => document.getElementById(id);
-const { T, L, esc, cut, plural, WHY, SEV, PURPOSE, ABOUT, card, nameCard } = Cards;
+const { T, L, esc, cut, plural, WHY, SEV, PURPOSE, card, nameCard } = Cards;
 const src = $('src'), host = $('host');
 
 let rows = null, psl = null, last = null, listFailed = false;
@@ -27,7 +27,7 @@ function run() {
   if (r.kind === 'export') { box.innerHTML = '<div class="warnbox" role="alert"><b>Stop. This file can open your accounts</b>It looks like a full export of your cookies. Anyone who has it can log in as you on every website in it, without a password. The checker did not read the cookies in it or send them anywhere. Delete the file and clear this box. If you have given it to anyone, log out of those websites on all your devices.</div>'; show('cooked'); return say('Don\'t share this.', 'This file works like a set of keys to your accounts.', 'var(--cook)'); }
   if (r.kind === 'site') { box.innerHTML = `<article class="c"><header><h2 class="cn">${esc(cut(r.name, 80))}</h2><span class="tag">Web address</span></header><p class="what">${T() ? 'Browsers don\'t let one website read another website\'s cookies. You can get them yourself in two ways.' : 'Browsers don\'t let this page see another website\'s cookies. The browser extension will be able to do that, and it is coming soon. For now, you can look them up yourself.'}</p><ol class="steps">${(T() ? [`Run <code>curl -sI https://${esc(r.name)} | grep -i set-cookie</code> and paste the output here.`, 'Or open DevTools on the website, go to Network, click the first request and copy the set-cookie response headers. Here you can also find cookies set after a redirect or a login.'] : ['Open the website on a computer and press F12.', 'Choose <em>Application</em>, then <em>Cookies</em>, then click the website.', 'Copy any name you see there and paste it in the box above.']).map((x) => `<li>${x}</li>`).join('')}</ol></article>`; show('raw', true); return say('That is a website, not a cookie.', 'The steps below show how to find its cookies.', 'var(--ink2)'); }
   if (r.kind === 'none') { box.innerHTML = ''; show('raw', true); return say('No cookie found.', 'Paste a line that starts with Set-Cookie, or type a cookie\'s name.', 'var(--ink2)'); }
-  if (r.kind === 'name') { const n = nameCard(r.name, rows); box.innerHTML = n.html; show(n.p === 'marketing' ? 'toasted' : 'raw', n.p === 'unknown'); return say(n.title, n.row && n.p !== 'login' ? `Set by ${n.row.platform}. See below for what you can do.` : L(ABOUT[n.p]), n.p === 'marketing' ? 'var(--toast)' : '', n.p === 'unknown' && !rows ? esc(listFailed ? 'The list of known cookies did not load, so this is a guess from the name.' : 'Loading the list of known cookies…') : ''); }
+  if (r.kind === 'name') { const n = nameCard(r.name, rows); box.innerHTML = n.html; show(n.p === 'marketing' ? 'toasted' : 'raw', n.p === 'unknown'); return say(n.title, n.row && n.p !== 'login' ? `Set by ${n.row.platform}. See below for what you can do.` : L(n.sum), n.p === 'marketing' ? 'var(--toast)' : '', n.p === 'unknown' && !rows ? esc(listFailed ? 'The list of known cookies did not load, so this is a guess from the name.' : 'Loading the list of known cookies…') : ''); }
   const v = r.verdict, bits = [`<span><b>${r.reports.length}</b> ${r.reports.length === 1 ? 'cookie' : 'cookies'}</span>`];
   if (v.refused) bits.push(`<span><b>${v.refused}</b> refused</span>`); if (r.skipped) bits.push(`<span><b>${r.skipped}</b> other ${r.skipped === 1 ? 'line' : 'lines'} skipped</span>`);
   if (r.bound) bits.push(`<span>${T() ? 'Device-bound session (DBSC) offered' : 'This login is tied to your device'}</span>`); if (r.cut) bits.push('<span>The text was too long, so only the first part was read</span>');
@@ -43,7 +43,7 @@ function run() {
 function suggest(r) {
   const box = $('sug'), q = r.kind === 'name' ? r.name.toLowerCase() : '';
   let hits = [];
-  if (rows && q.length >= 2 && !Cooked.lookup(r.name, rows)) hits = rows.filter((x) => x[0].toLowerCase().startsWith(q)).sort((a, b) => a[0].length - b[0].length).slice(0, 6);
+  if (rows && q.length >= 2 && !Cooked.lookup(r.name, rows) && !Cooked.knownLogin(r.name)) hits = rows.filter((x) => x[0].toLowerCase().startsWith(q)).sort((a, b) => a[0].length - b[0].length).slice(0, 6);
   box.hidden = !hits.length;
   box.innerHTML = hits.length ? `<span class="safe" style="align-self:center">Did you mean</span>${hits.map((x) => `<button type="button" class="chip m" data-n="${esc(x[0])}">${esc(cut(x[0], 40))}</button>`).join('')}` : '';
 }
@@ -71,7 +71,7 @@ $('cards').addEventListener('click', (e) => { const b = e.target.closest('[data-
 $('copy').addEventListener('click', () => {
   run();
   const r = last, out = [`${$('verdict').textContent} ${$('vsum').textContent}`, ''];
-  if (r.kind === 'name') { const row = Cooked.lookup(r.name, rows); out.push(`${r.name}: ${row ? `${row.category}, ${row.platform}` : 'not in the public list'}`); }
+  if (r.kind === 'name') { const n = nameCard(r.name, rows); out.push(`${r.name}: ${n.p === 'login' ? n.tag : n.row ? `${n.row.category}, ${n.row.platform}` : 'not in the public list'}`); }
   r.reports.forEach((x) => { out.push(`${x.cookie.name || 'No name'}: ${PURPOSE[x.purpose]}${x.cookie.keep ? '' : `, refused (${WHY[x.cookie.why][1]})`}`); x.findings.forEach((f) => out.push(`  [${SEV[f.sev][1]}] ${f.t[1]}`)); const m = Cooked.mend(x); if (m) out.push(`  Fixed: ${m.line}`); });
   out.push('', 'Checked with Have I Been Cooked? The cookie values are left out.'); put(out.join('\n'), $('copy'));
 });

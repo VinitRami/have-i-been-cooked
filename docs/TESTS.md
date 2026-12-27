@@ -4,10 +4,10 @@ These are the results for the version of 27 December 2026.
 
 | Test | What it does | Result |
 | --- | --- | --- |
-| `test/engine.test.cjs` | Examples of every rule, and statements that must be true for any text, tried 20,000 times each with random input | 78 of 78 |
+| `test/engine.test.cjs` | Examples of every rule, and statements that must be true for any text, tried 20,000 times each with random input | 85 of 85 |
 | `test/chrome-diff.cjs 5000 27` | Makes up 5,000 `Set-Cookie` lines, many of them broken on purpose. Real Chromium 159 and the checker get the same bytes. Then it compares what each of them saved | 4,985 compared, 0 different answers. 15 cookies expired too fast to compare |
-| `test/mutate.cjs` | Breaks the rules in 355 small ways, one at a time, and runs the tests again. A good test must notice | 315 noticed (89%) |
-| `test/ui.cjs` | Uses the website like a person: types, pastes, copies, uses only the keyboard, goes offline, loses a file of the checker. It also pastes hostile text | 454 of 454 |
+| `test/mutate.cjs` | Breaks the rules in 384 small ways, one at a time, and runs the tests again. A good test must notice | 340 noticed (89%) |
+| `test/ui.cjs` | Uses the website like a person: types, pastes, copies, uses only the keyboard, goes offline, loses a file of the checker. It also pastes hostile text | 463 of 463 |
 | `test/safe.cjs` | Runs the website under strict security headers. Looks for code from other websites, for typed text that leaves the page, and for links that don't work | 363 of 363 |
 | `test/audit.cjs` | Opens the 7 pages on 8 screen sizes, in light and dark. Two of the pages are also opened full of results. It checks the layout, and runs axe for accessibility | 144 page loads, 0 problems |
 | `html-validate` | Checks that the HTML is valid | No errors |
@@ -20,7 +20,7 @@ The first seven also run on GitHub for every change, except `mutate.cjs`. There,
 ## The limits
 
 - `chrome-diff.cjs` makes up its own lines. It can only find a mistake in something it thinks of.
-- 40 of the 355 small changes were not noticed. Some of them change nothing that a person could see, and some are places where a test is missing.
+- 44 of the 384 small changes were not noticed. Some of them change nothing that a person could see, and some are places where a test is missing.
 - axe finds only a part of all accessibility problems. Nobody who uses a screen reader has tested the website yet.
 - WebKitGTK is Safari's engine on Linux. It is not Safari.
 

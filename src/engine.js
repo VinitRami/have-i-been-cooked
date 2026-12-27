@@ -196,19 +196,53 @@ function lookup(name, rows, host) {
   }
   return best && { name: best[0], wildcard: !!best[1], platform: best[2], category: best[3], text: best[4], kept: best[5], home: best[6] || '', anyone: !!best[6] && (best[1] ? best[0].length <= 8 && best[0][0] !== '_' : ANYONE.test(best[0])) };
 }
-function classify(c, inside, row) {
+/* Login cookies of well-known websites. The public list calls some of them marketing, and others are not on it.
+   docs/RULES.md has the sources. google.* also covers google.co.in, google.de and so on.
+   [company, its domains, the cookies that open the account, the ones that only work together with other login cookies] */
+const LOGINS = [
+  ['Facebook', 'facebook.com messenger.com', 'xs m_user', 'c_user'],
+  ['Instagram', 'instagram.com', 'sessionid', 'ds_user_id'],
+  ['TikTok', 'tiktok.com', 'sessionid sessionid_ss sid_tt sid_guard', 'uid_tt'],
+  ['Google', 'google.com google.* youtube.com', '1PSID 3PSID LSID 1PLSID 3PLSID', 'SID HSID SSID APISID SAPISID 1PAPISID 3PAPISID 1PSIDTS 3PSIDTS'],
+  ['LinkedIn', 'linkedin.com', 'li_at li_a', 'liap'],
+  ['X', 'x.com twitter.com', 'auth_token', 'ct0'],
+  ['Microsoft', 'microsoftonline.com live.com microsoft.com office.com', 'ESTSAUTH ESTSAUTHPERSISTENT MSPAuth WLSSC', 'ESTSAUTHLIGHT'],
+  ['GitHub', 'github.com', 'user_session user_session_same_site', ''],
+  ['Netflix', 'netflix.com', 'NetflixId', 'SecureNetflixId'],
+  ['Spotify', 'spotify.com', 'sp_dc', 'sp_key'],
+  ['Shopee', 'shopee.sg shopee.com.my shopee.co.th shopee.co.id shopee.vn shopee.ph shopee.tw shopee.com.br', 'SPC_EC SPC_ST', 'SPC_U'],
+  ['Slack', 'slack.com', 'd', ''],
+  ['Roblox', 'roblox.com', '.ROBLOSECURITY', ''],
+].reduce((map, [who, home, keys, parts]) => {
+  const put = (names, key) => names.split(' ').filter(Boolean).forEach((n) => map.set(n, [...(map.get(n) || []), { who, home: home.split(' '), key }]));
+  put(keys, true); put(parts, false); return map;
+}, new Map());
+const COUNTRY = /(?:^|\.)google\.(?:com?\.)?[a-z]{2}$/;
+/** host as in lookup. near: companies that another cookie in the same text belongs to.
+    -> { who: [company], home, key, anyone: other websites may use this name, common: they use it for a login too } */
+function knownLogin(name, host, near) {
+  const n = base(name || ''), h = host && host.toLowerCase(), own = ANYONE.test(n) && !/^[A-Z]{3,}$/.test(n);
+  const hit = (LOGINS.get(n) || []).filter((l) => host === undefined ? n.length > 1 : h ? l.home.some((d) => d === 'google.*' ? COUNTRY.test(h) : h === d || h.endsWith('.' + d)) : !own || !!near && near.has(l.who));
+  if (!hit.length) return null;
+  const anyone = host === undefined && ANYONE.test(n);
+  return { who: hit.map((l) => l.who), home: hit[0].home[0], key: hit[0].key, anyone, common: anyone && /session|token/i.test(n) };
+}
+function classify(c, inside, row, known = null) {
+  // a short value like "deleted" opens nothing
+  if (known) { const login = known.key && (inside.placeholder || c.value.length >= 10); return { login, sure: login, purpose: 'login', guessed: false, known }; }
   const n = base(c.name), tracking = row && (row.category === 'Marketing' || row.category === 'Analytics');
   // a login-shaped name wins over the database: "auth_token" is listed there as one company's marketing cookie
   const hint = !TOKENISH.test(n) && (STRONG.test(n) || PLATFORM.test(n) || inside.format === 'jwt' || (!tracking && HINT.test(n)));
   const login = hint && (inside.secret || inside.placeholder);
   const sure = login && !PLATFORM.test(n) && (inside.format === 'jwt' || STRONG.test(n));
   const purpose = login ? 'login' : TOKENISH.test(n) ? 'security' : row ? { Marketing: 'marketing', Analytics: 'analytics', Security: 'security' }[row.category] || 'functional' : PREFS.test(n) ? 'preferences' : hint ? 'functional' : 'unknown';
-  return { login, sure, purpose, guessed: !row };
+  return { login, sure, purpose, guessed: !row, known };
 }
 
 /* ---------------------------------------------------------------- findings. text = [plain words, technical] */
 function judgeCookie(c, ctx = {}) {
-  const { https = true, rows = null } = ctx, inside = inspect(c.value), row = lookup(c.name, rows, c.domain || c.host || ctx.host || null), is = classify(c, inside, row);
+  const { https = true, rows = null } = ctx, at = c.domain || c.host || ctx.host || null, inside = inspect(c.value), row = lookup(c.name, rows, at), is = classify(c, inside, row, knownLogin(c.name, at, ctx.near));
+  if (is.known && is.login && !inside.placeholder) inside.secret = true;
   const f = [], q = c.name || 'This cookie', add = (sev, id, t, d, fix) => f.push({ sev, id, t, d, fix });
   const sev = is.sure ? 'high' : 'medium', kind = is.sure ? 'login' : 'session';
   if (c.keep && !c.deletes) {
@@ -219,7 +253,7 @@ function judgeCookie(c, ctx = {}) {
       [`${q} is also sent over connections that are not secure. On public Wi-Fi, someone nearby could read it.`, `${q} is not marked Secure, so the browser attaches it to http:// requests too.`], ['Add the Secure lock.', 'Add Secure.']);
     if (is.login && c.known && !https) add('high', 'http-login', ['Your login is sent without protection', 'A credential over plain HTTP'],
       ['This website has no secure connection, so anyone on the same network can read your login.', 'The response came over http://, so others on the network can read the value whatever flags it has.'], ['Move the website to https://.', 'Serve over HTTPS, then add Secure.']);
-    if (is.login && c.sameSite === 'None') add('medium', 'none-login', ['Other websites can use your login in the background', `A ${kind} cookie sent with requests from other sites`],
+    if ((is.login || is.known) && c.sameSite === 'None') add('medium', 'none-login', ['Other websites can use your login in the background', `A ${kind} cookie sent with requests from other sites`],
       [`When another website contacts this one, the browser sends ${q} too, and you don't see it.`, `With SameSite=None the browser sends ${q} with cross-site requests, which makes request forgery possible.`], ['Set SameSite to Lax.', 'Use SameSite=Lax, or Strict for high-value actions.']);
     const pii = [inside.email && 'email address', inside.phone && 'phone number'].filter(Boolean).join(' and ');
     if (pii) add(c.known && c.httpOnly ? 'medium' : 'high', 'pii', [`Anyone who sees this cookie can read your ${pii}`, `${pii[0].toUpperCase()}${pii.slice(1)} in a cookie`],
@@ -310,9 +344,10 @@ function read(text, opts = {}) {
 }
 /** the whole thing: text in, verdict out */
 function check(text, opts = {}) {
-  const got = read(text, opts), reports = got.cookies.map((c) => judgeCookie(c, opts));
+  const got = read(text, opts), near = new Set(got.cookies.flatMap((c) => knownLogin(c.name, c.domain || c.host || opts.host || null)?.who || []));
+  const reports = got.cookies.map((c) => judgeCookie(c, { ...opts, near }));
   return { ...got, reports, verdict: verdict(reports) };
 }
-return { check, read, parseSetCookie, cookieDate, inspect, secretLike, lookup, classify, judgeCookie, verdict, mend, human, mask, maskEmail, readHost, isSuffix, DAY, CAP, LIMIT };
+return { check, read, parseSetCookie, cookieDate, inspect, secretLike, lookup, knownLogin, classify, judgeCookie, verdict, mend, human, mask, maskEmail, readHost, isSuffix, DAY, CAP, LIMIT };
 })();
 if (typeof module !== 'undefined') module.exports = Cooked;
