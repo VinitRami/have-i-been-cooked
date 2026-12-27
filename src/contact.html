@@ -20,10 +20,6 @@ form{display:grid;gap:20px;margin-top:24px}
 .notice svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--ink2)}
 .notice.sec{background:var(--cooksoft)}.notice.sec svg{color:var(--cook)}
 .notice[hidden]{display:none}
-.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;cursor:pointer}
-.check input{appearance:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid var(--ink2);border-radius:6px;background:var(--paper);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
-.check input::after{content:"";width:11px;height:6px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .2s var(--spring)}
-.check input:checked{background:var(--ink);border-color:var(--ink)}.check input:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
 .check input[aria-invalid=true]{border-color:var(--cook)}
 .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .send{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}

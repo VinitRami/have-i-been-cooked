@@ -3,7 +3,7 @@
 .bench{grid-template:"give get" auto "also get" 1fr/minmax(0,1.12fr) minmax(0,.88fr)}
 .give{grid-area:give}.get{grid-area:get}.also{grid-area:also;padding:10px clamp(18px,2.4vw,32px) clamp(14px,1.8vw,24px);display:flex;flex-direction:column;gap:12px}
 .give{padding:clamp(18px,2.4vw,32px) clamp(18px,2.4vw,32px) 0;display:flex;flex-direction:column;gap:14px}
-.give label{font-weight:700;font-size:16px}
+.give label{font-weight:700;font-size:16px}.how{margin-top:-8px}
 #src{min-height:186px;font:400 15px/1.7 var(--mono);background:var(--bg);overflow-wrap:anywhere;tab-size:2}
 @media (pointer:coarse){#src{font-size:16px}}
 .chip{font:600 14px var(--sans);color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 15px;cursor:pointer;transition:background .2s,border-color .2s}
@@ -39,6 +39,13 @@
 .keep{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--rawsoft);font-size:16px}
 .keep.no{background:var(--cooksoft)}.keep.na{background:var(--sunk)}
 .keep b{display:block}
+.locks{margin-top:18px;padding:18px;border-radius:14px;background:var(--bg);border:1px solid var(--hair)}
+.locks h3{font-size:20px;font-stretch:88%;line-height:1.2}
+.locks p{margin-top:6px;font-size:16px;color:var(--ink2);max-width:46em}
+.lk{display:flex;flex-wrap:wrap;gap:6px 32px;align-items:center;margin:12px 0 16px}
+.lk .check{min-height:44px;align-items:center;font-size:16px}
+.lk .same{display:flex;align-items:center;gap:12px;font-size:16px}
+.lk select.fi{width:auto;min-width:128px;min-height:44px;padding-block:9px}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--hair)}
 .facts dt{font-size:14px;color:var(--ink2)}.facts dd{margin:2px 0 0;font-weight:700;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
 .fd{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
@@ -80,4 +87,4 @@ ol.gs{counter-reset:gs}ol.gs b::before{counter-increment:gs;content:counter(gs) 
 @media (max-width:920px){.bench{grid-template:"give" auto "get" auto "also" auto/minmax(0,1fr)}.give{padding-bottom:18px}.also{padding-top:18px}#src{min-height:132px}.get{min-height:0}.oven{min-height:min(58vw,320px)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts dd{font-size:15.5px}}
 @media (max-width:760px){.gs{grid-template-columns:minmax(0,1fr);gap:18px}}
 @media (max-width:560px){.pc li{grid-template-columns:minmax(0,1fr)}.bench{border-radius:18px}}
-@media (forced-colors:active){.tag,.keep,.fd li,.mend{border:1px solid}}
+@media (forced-colors:active){.tag,.keep,.fd li,.locks,.mend{border:1px solid}}

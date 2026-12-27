@@ -44,7 +44,7 @@
 
 | Step | What happens |
 | :--- | :--- |
-| **1. Paste** | A cookie's name, or the whole line a website sent. |
+| **1. Paste** | A cookie's name, its name and value, or its whole row from the F12 table. |
 | **2. Read** | It splits the line into parts, with the same rules Chrome uses. |
 | **3. Check** | It looks at the safety locks and finds the name in a list of 2,287 cookies. |
 | **4. Answer** | You get the result, the reason and a fixed line to copy. |
@@ -123,7 +123,7 @@
 | :--- | :--- |
 | The same made-up cookies in real Chrome and in the checker | 4,985 compared, **0 different answers** |
 | Security checks on the built website | 363 of 363 |
-| 7 pages on 8 screen sizes, light and dark | 144 page loads, 0 layout or accessibility problems |
+| 7 pages on 8 screen sizes, light and dark | 160 page loads, 0 layout or accessibility problems |
 
 </div>
 
