@@ -61,6 +61,14 @@ if (menu && nav) {
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) open(false); });
 }
 
+/* the cookie that goes back to the top: it rolls in once the page title is half a screen away */
+const up = document.getElementById('up'), title = document.querySelector('h1');
+if (up && title) {
+  new IntersectionObserver(([e]) => up.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: '50% 0px 0px 0px' }).observe(title);
+  /* the cookie is about to leave, so the keyboard goes to the top as well */
+  up.addEventListener('click', () => { scrollTo({ top: 0 }); document.querySelector('header .brand')?.focus({ preventScroll: true }); });
+}
+
 /* long documents: the contents list follows the reader */
 const toc = document.querySelector('.toc');
 if (toc) {

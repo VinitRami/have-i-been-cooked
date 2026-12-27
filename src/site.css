@@ -149,6 +149,16 @@ select.fi{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .err{font-size:14px;color:var(--cook);font-weight:600;min-height:0}
 .err:empty{display:none}
 
+/* back to top: a cookie that rolls in from the edge of the screen. It turns 90 degrees over a quarter of its rim, 47 px */
+.up{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;visibility:hidden;transform:translateX(47px) rotate(90deg);transition:transform .45s var(--ease),opacity .25s,visibility 0s .45s}
+.up.on{opacity:1;visibility:visible;transform:none;transition:transform .45s var(--ease),opacity .25s,visibility 0s}
+.up img{display:block;width:60px;height:60px;filter:drop-shadow(0 5px 7px var(--shadow));transition:transform .2s var(--ease)}
+.up:focus-visible{border-radius:50%}
+.up:active img{transform:scale(.93)}
+@media (hover:hover){.up:hover:not(:active) img{transform:translateY(-3px)}}
+/* a phone's keyboard leaves little room, so the cookie waits until the typing is done */
+@media (pointer:coarse){body:has(input:focus,textarea:focus) .up{opacity:0;visibility:hidden}}
+
 /* footer */
 footer.foot{border-top:1px solid var(--hair);background:var(--paper);font-size:15px;padding-bottom:env(safe-area-inset-bottom,0px)}
 .fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px 40px;padding-block:56px 40px}
@@ -159,6 +169,8 @@ footer.foot{border-top:1px solid var(--hair);background:var(--paper);font-size:1
 .fgrid nav a{text-decoration:none}.fgrid nav a:hover{text-decoration:underline}
 .fbase{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 32px;padding-block:20px 28px;border-top:1px solid var(--hair);font-size:13.5px;color:var(--ink2)}
 .fbase p{max-width:62em}
+/* the theme switch stays clear of the cookie in the corner */
+@media (min-width:600px){.fbase{padding-right:max(0px,calc(88px - var(--padr) - max(0px,(100vw - 1240px)/2)))}}
 .theme{display:inline-flex;padding:3px;border-radius:99px;background:var(--sunk);border:1px solid var(--hair);flex:none}
 .theme button{font:600 13px var(--sans);color:var(--ink2);background:none;border:0;border-radius:99px;padding:0 13px;min-height:34px;cursor:pointer;transition:background .2s,color .2s}
 .theme button[aria-checked=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px var(--shadow),0 0 0 .5px var(--hair)}
@@ -192,7 +204,7 @@ footer.foot{border-top:1px solid var(--hair);background:var(--paper);font-size:1
 @media (max-width:360px){.bar{flex-wrap:wrap}.btn{white-space:normal;text-align:center}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
-  body::after,body::before,header.site,footer.foot,.toc{display:none!important}
+  body::after,body::before,header.site,footer.foot,.toc,.up{display:none!important}
   body{background:#fff;color:#000;font-size:11pt}
   .doc{display:block;padding:0}
   a{text-decoration:none}
