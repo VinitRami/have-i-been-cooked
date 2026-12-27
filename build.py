@@ -55,6 +55,7 @@ FOOTER = '''<footer class="foot">
 </div>
 </div>
 </footer>
+<button class="up" id="up" type="button" aria-label="Back to top"><img src="img/up.webp" alt="" width="60" height="60" loading="lazy" decoding="async"></button>
 <script src="site.js"></script>'''
 if out.exists(): shutil.rmtree(out)
 shutil.copytree(src, out, ignore=shutil.ignore_patterns('parts'))

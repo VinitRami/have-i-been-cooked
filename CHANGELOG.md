@@ -10,5 +10,6 @@ The first version in this repository.
 - Three cookies in the list showed "undefined" as the time they stay. They now show "Not stated".
 - The Copy button sits next to the heading on phones, and the table of dates on the privacy page fits small screens.
 - The website is live at [cooked.vinitrami.co.in](https://cooked.vinitrami.co.in/). It runs on Vercel, `vercel.json` has the settings, and the build stops if it does not know the address of the website.
+- A cookie button at the bottom right takes you back to the top of the page.
 - If a file of the checker does not load, the page says so and shows a button to reload it. Before, the box was there but did nothing.
 - The README has product photos. They use the same cookies as the website and real screens of the checker.

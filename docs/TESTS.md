@@ -7,11 +7,11 @@ These are the results for the version of 27 December 2026.
 | `test/engine.test.cjs` | Examples of every rule, and statements that must be true for any text, tried 20,000 times each with random input | 78 of 78 |
 | `test/chrome-diff.cjs 5000 27` | Makes up 5,000 `Set-Cookie` lines, many of them broken on purpose. Real Chromium 159 and the checker get the same bytes. Then it compares what each of them saved | 4,985 compared, 0 different answers. 15 cookies expired too fast to compare |
 | `test/mutate.cjs` | Breaks the rules in 355 small ways, one at a time, and runs the tests again. A good test must notice | 315 noticed (89%) |
-| `test/ui.cjs` | Uses the website like a person: types, pastes, copies, uses only the keyboard, goes offline, loses a file of the checker. It also pastes hostile text | 167 of 167 |
+| `test/ui.cjs` | Uses the website like a person: types, pastes, copies, uses only the keyboard, goes offline, loses a file of the checker. It also pastes hostile text | 454 of 454 |
 | `test/safe.cjs` | Runs the website under strict security headers. Looks for code from other websites, for typed text that leaves the page, and for links that don't work | 363 of 363 |
 | `test/audit.cjs` | Opens the 7 pages on 8 screen sizes, in light and dark. Two of the pages are also opened full of results. It checks the layout, and runs axe for accessibility | 144 page loads, 0 problems |
 | `html-validate` | Checks that the HTML is valid | No errors |
-| `test/cross.cjs` | The website in Firefox 153 and in WebKitGTK 2.52 | 96 of 96 in each |
+| `test/cross.cjs` | The website in Firefox 153 and in WebKitGTK 2.52 | 99 of 99 in each |
 | `test/slow.cjs` | A phone on slow 4G | First text after 1.8 seconds at most, the largest part after 2.3 seconds at most |
 | `test/claims.cjs` | Tries what the website says about browsers in real browsers | It prints what each browser did, for a person to read |
 
