@@ -7,6 +7,7 @@ python3 build.py --artifact           the site for a claude.ai page
 import base64, hashlib, pathlib, re, shutil, sys
 MODE = sys.argv[1] if len(sys.argv) > 1 else ''; URL = MODE.rstrip('/') + '/' if MODE.startswith('https://') else ''
 if MODE and not URL and MODE != '--artifact': sys.exit(__doc__)
+if URL and not re.match(r'https://[\w-]+(\.[\w-]+)+(:\d+)?/', URL): sys.exit(f'"{MODE}" is not a full address. On Vercel, turn on "Automatically expose System Environment Variables" in the project settings.')
 here = pathlib.Path(__file__).parent; src, out = here / 'src', here / 'out'
 NAV = [('check', 'check.html', 'Check a cookie'), ('faq', 'faq.html', 'FAQ'), ('privacy', 'privacy.html', 'Privacy'), ('about', 'about.html', 'About'), ('contact', 'contact.html', 'Contact')]
 EARLY = "<script>{const r=document.documentElement;r.classList.add('js');try{const t=localStorage.getItem('hibc-theme');if(t==='light'||t==='dark')r.dataset.theme=t;r.dataset.level=localStorage.getItem('hibc-level')==='t'?'t':'s'}catch{r.dataset.level='s'}}</script>"

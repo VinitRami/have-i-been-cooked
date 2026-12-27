@@ -220,7 +220,7 @@ python3 build.py https://example.com/
 
 This adds the page address, a share picture and a content security policy to every page. The policy allows only the scripts that are in this folder.
 
-For GitHub Pages, open **Settings → Pages**, choose **GitHub Actions** as the source, then run the **Pages** workflow from the Actions tab. It runs only when you start it.
+On Vercel, import this repository and press **Deploy**. `vercel.json` has the build command, the output folder and the security headers, so leave the settings as they are. Every change on `main` then goes live. After you add your own domain, deploy once more so that the pages use the new address.
 
 </details>
 
