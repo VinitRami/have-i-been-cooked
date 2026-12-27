@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://claude.ai/artifact/33jtJTTKZ3efD9yhyh5CBd">
+  <a href="https://cooked.vinitrami.co.in/">
     <img src="docs/readme/hero.webp" width="100%" alt="Have I Been Cooked? A free cookie checker. The photo shows a phone with the website open, and the result is Cooked. A burnt chocolate chip cookie leans on the phone.">
   </a>
 </p>
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/33jtJTTKZ3efD9yhyh5CBd"><b>Open the website</b></a> ·
+  <a href="https://cooked.vinitrami.co.in/"><b>Open the website</b></a> ·
   <a href="#run-it-on-your-computer">Run it yourself</a> ·
   <a href="docs/RULES.md">The rules</a> ·
   <a href="docs/TESTS.md">The tests</a> ·
@@ -150,7 +150,7 @@
 | | Use it | Run it | Test it |
 | --- | --- | --- | --- |
 | **What** | The website | The same website on your computer | All the tests |
-| **How** | [Open it](https://claude.ai/artifact/33jtJTTKZ3efD9yhyh5CBd) and paste a cookie | `python3 build.py` | `npm ci`, then `npm test` |
+| **How** | [Open it](https://cooked.vinitrami.co.in/) and paste a cookie | `python3 build.py` | `npm ci`, then `npm test` |
 | **Needs** | A browser | Python 3 | Node 22, and Chromium through Playwright |
 
 ```bash
