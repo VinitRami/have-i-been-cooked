@@ -4,26 +4,28 @@
   "installCommand": "",
   "buildCommand": "python3 build.py \"https://$VERCEL_PROJECT_PRODUCTION_URL\"",
   "outputDirectory": "out",
-  "headers": [
+  "routes": [
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000" },
-        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "Permissions-Policy", "value": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
-      ]
+      "src": "/(.*)",
+      "headers": {
+        "Strict-Transport-Security": "max-age=63072000",
+        "Content-Security-Policy": "frame-ancestors 'none'",
+        "X-Frame-Options": "DENY",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+        "Cross-Origin-Opener-Policy": "same-origin"
+      },
+      "continue": true
     },
-    {
-      "source": "/fonts/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-    },
-    {
-      "source": "/img/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
-    }
+    { "src": "/fonts/(.*)", "headers": { "Cache-Control": "public, max-age=31536000, immutable" }, "continue": true },
+    { "src": "/img/(.*)", "headers": { "Cache-Control": "public, max-age=604800" }, "continue": true },
+    { "src": "/(?:.*/)?\\.(?!well-known(?:/|$)).*", "status": 403, "dest": "/403.html" },
+    { "src": "/(?:admin|administrator|wp-admin|wp-content|wp-includes|phpmyadmin|cgi-bin)(?:/.*)?", "status": 403, "dest": "/403.html" },
+    { "src": "/403(?:\\.html)?", "status": 403, "dest": "/403.html" },
+    { "src": "/(?:404(?:\\.html)?|api.*)", "status": 404, "dest": "/404.html" },
+    { "src": "/500(?:\\.html)?", "status": 500, "dest": "/500.html" },
+    { "src": "/503(?:\\.html)?", "status": 503, "dest": "/503.html" },
+    { "src": "/504(?:\\.html)?", "status": 504, "dest": "/504.html" }
   ]
 }

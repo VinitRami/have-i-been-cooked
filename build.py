@@ -4,7 +4,7 @@ python3 build.py                      the plain site, for a look on your own com
 python3 build.py https://host/path/   the site for that address: canonical links, share tags and a content security policy
 python3 build.py --artifact           the site for a claude.ai page
 """
-import base64, hashlib, pathlib, re, shutil, sys
+import base64, hashlib, pathlib, re, shutil, sys, urllib.parse
 MODE = sys.argv[1] if len(sys.argv) > 1 else ''; URL = MODE.rstrip('/') + '/' if MODE.startswith('https://') else ''
 if MODE and not URL and MODE != '--artifact': sys.exit(__doc__)
 if URL and not re.match(r'https://[\w-]+(\.[\w-]+)+(:\d+)?/', URL): sys.exit(f'"{MODE}" is not a full address. On Vercel, turn on "Automatically expose System Environment Variables" in the project settings.')
@@ -14,7 +14,9 @@ EARLY = "<script>{const r=document.documentElement;r.classList.add('js');try{con
 ARTIFACT = '''
 <meta name="claude:search" content="A free cookie checker. Paste a cookie or type its name to see what it is for, if it is safe and how to fix it. The result is raw, toasted or cooked, and you can read it in simple words or in technical detail. The check runs in your browser. A browser extension is coming soon.">
 <meta name="claude:viewport-fit-sides" content="cover">'''
+ERROR = re.compile(r'[45]\d\d\.html')  # the pages for a wrong address, a closed one, and so on
 def extra(page, title, desc):
+    if ERROR.fullmatch(page): return '\n<meta name="robots" content="noindex">'
     if MODE == '--artifact': return ARTIFACT if page == 'index.html' else ''
     if not URL: return ''
     at = URL + ('' if page == 'index.html' else page)
@@ -60,14 +62,43 @@ FOOTER = '''<footer class="foot">
 <script src="site.js"></script>'''
 if out.exists(): shutil.rmtree(out)
 shutil.copytree(src, out, ignore=shutil.ignore_patterns('parts'))
-PARTS = {k: (src / 'parts' / k).read_text() for k in ('checker.html', 'checker.css', 'checker-scripts.html')}
+PARTS = {k: (src / 'parts' / k).read_text() for k in ('checker.html', 'checker.css', 'checker-scripts.html', 'figure.css')}
 def checker(m):  # the same checker on the home page and on check.html; only the heading level and the image loading differ
     return PARTS['checker.html'].replace('{H}', m.group(1)).replace('{LOAD}', ' loading="lazy"' if m.group(2) == 'lazy' else '')
+def picture(m):
+    """a photograph with labels, from one line for each label: the point|where the line bends|where it ends|title|simple words|technical words"""
+    name, alt, left, right = m.group(1).split('|'); svg = labs = pins = legend = ''
+    for k, row in enumerate(m.group(2).strip().split('\n')):
+        at, bend, end, title, simple, tech = row.split('|'); (x, y), (ex, ey) = (map(int, q.split(',')) for q in (at, end)); d = f'--d:{.15 + .3 * k:.2f}s'; abc = 'ABCD'[k]
+        words = f'<b>{title}</b><span data-l="s">{simple}</span><span data-l="t">{tech}</span>'; to_right = ex > int(bend)
+        svg += f'<g style="{d}"><polyline class="ld" pathLength="1" style="--len:1" points="{at} {bend},{ey} {end}"/><circle class="mk" cx="{x}" cy="{y}" r="9"/><circle class="dot" cx="{x}" cy="{y}" r="2.5"/></g>\n'
+        labs += f'<div class="lab {"" if to_right else "r "}lv" style="{d};top:{ey / 10 - 6:.1f}%;' + (f'left:{ex / 10 + .6:.1f}%;width:{min(29, 99.4 - ex / 10):.1f}%' if to_right else f'right:{100.6 - ex / 10:.1f}%;width:{min(29, ex / 10 - .6):.1f}%') + f'">{words}</div>\n'
+        pins += f'<span class="pin" aria-hidden="true" style="left:{x / 10}%;top:{y / 10}%">{abc}</span>'; legend += f'<li><i>{abc}</i><span class="lv">{words}</span></li>\n'
+    f = f'img/{name}'; sizes = '(max-width:900px) 100vw, 640px'
+    return f'''<figure style="margin:0">
+<div class="fig" id="fig">
+<img class="lit" fetchpriority="high" src="{f}.webp" srcset="{f}-600.webp 600w, {f}-840.webp 840w, {f}.webp 1200w" sizes="{sizes}" width="1200" height="1200" alt="{alt}" decoding="async">
+<svg class="ann" viewBox="0 0 1000 1000" aria-hidden="true">
+{svg}</svg>
+{labs}{pins}
+</div>
+<ul class="legend" aria-label="What the letters mark">
+{legend}</ul>
+<figcaption class="figcap"><span>{left}</span><span>{right}</span></figcaption>
+</figure>'''
+def from_root(s):
+    """an error page is shown at the wrong address itself, which can be /a/b/c, so its links start at the top of the website"""
+    top = urllib.parse.urlsplit(URL).path or '/'; own = r'(?!https?:|mailto:|data:|[#/"])'
+    s = re.sub(rf'\b(href|src)="{own}', rf'\1="{top}', s); return re.sub(r'\bsrcset="([^"]*)"', lambda m: 'srcset="' + re.sub(rf'(^|, ){own}', rf'\1{top}', m.group(1)) + '"', s)
+if MODE == '--artifact':  # a claude.ai page has its own error pages
+    for p in [*out.glob('[45]??.html'), *out.glob('img/error-*')]: p.unlink()
 for p in sorted(out.glob('*.html')):
     s = p.read_text(); m = re.search(r'<!--HEAD\|(.*?)\|(.*?)-->', s, re.S)
     s = s.replace(m.group(0), head(*m.groups()) + extra(p.name, *m.groups()))
-    s = re.sub(r'<!--CHECKER\|(h\d)\|(\w+)-->', checker, s.replace('/*CHECKER*/', PARTS['checker.css']).replace('<!--CHECKER SCRIPTS-->\n', PARTS['checker-scripts.html']))
+    s = re.sub(r'<!--CHECKER\|(h\d)\|(\w+)-->', checker, s.replace('/*CHECKER*/', PARTS['checker.css']).replace('/*FIGURE*/', PARTS['figure.css'].strip()).replace('<!--CHECKER SCRIPTS-->\n', PARTS['checker-scripts.html']))
     s = re.sub(r'<!--HEADER\|(\w*)-->', lambda m: header(m.group(1)), s).replace('<!--FOOTER-->', FOOTER)
-    assert not re.search(r'<!--(HEAD|FOOTER|CHECKER)|/\*CHECKER|\{H\}|\{LOAD\}', s); p.write_text(policy(s) if URL else s)
+    s = re.sub(r'<!--PICTURE\|(.*?)\n(.*?)-->', picture, s, flags=re.S)
+    if ERROR.fullmatch(p.name): s = from_root(s)
+    assert not re.search(r'<!--(HEAD|FOOTER|CHECKER|PICTURE)|/\*(CHECKER|FIGURE)\*/|\{H\}|\{LOAD\}', s); p.write_text(policy(s) if URL else s)
 if URL: shutil.copy(here / 'docs/readme/social-preview.png', out / 'img/share.png')
 print('built', len(list(out.rglob('*.*'))), 'files')

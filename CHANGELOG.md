@@ -1,5 +1,10 @@
 # Changes
 
+## 28 December 2026
+
+- The website has its own error pages now, with the same design, two reading levels and light and dark. A wrong address (404) shows only crumbs and suggests the page you may have wanted. An address that only bots ask for, like `/.env`, shows a locked cookie jar (403). There are also pages for a server error (500), for maintenance (503) and for an answer that takes too long (504). The README says when the host can show each of them.
+- Without JavaScript, the labels on the big cookie of the home page are there from the start. Before, they stayed hidden.
+
 ## 27 December 2026, fourth version
 
 - The questions about the safety locks are optional now. The result comes without them, they are closed at the start, and every answer can stay at "Not sure". You can also answer only one of them. The checker says which locks it checked and never calls an open one missing.

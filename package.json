@@ -9,7 +9,7 @@
     "test": "node test/engine.test.cjs",
     "test:chrome": "node test/chrome-diff.cjs 1500 1",
     "test:html": "html-validate \"out/*.html\"",
-    "test:site": "node test/ui.cjs && node test/safe.cjs && node test/audit.cjs"
+    "test:site": "node test/ui.cjs && node test/safe.cjs && node test/errors.cjs && node test/audit.cjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

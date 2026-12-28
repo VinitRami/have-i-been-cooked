@@ -1,5 +1,5 @@
 /* The website in real Firefox and real WebKit. node cross.cjs firefox|webkit [shots dir] */
-const wd = require('./wd.cjs'), kind = process.argv[2], SHOTS = process.argv[3], B = 'http://127.0.0.1:8765/', PAGES = ['index', 'check', 'guide', 'faq', 'privacy', 'about', 'contact', 'terms'];
+const wd = require('./wd.cjs'), kind = process.argv[2], SHOTS = process.argv[3], B = 'http://127.0.0.1:8765/', PAGES = ['index', 'check', 'guide', 'faq', 'privacy', 'about', 'contact', 'terms', '403', '404', '500', '503', '504'];
 let pass = 0; const fails = [], ok = (c, m) => { c ? pass++ : fails.push(m); };
 (async () => {
   const d = await wd.start(kind, kind === 'firefox' ? 4571 : 4572), wait = async (f, ms = 4000, ...a) => { const t = Date.now(); for (;;) { const v = await d.js(f, ...a).catch(() => null); if (v) return v; if (Date.now() - t > ms) return null; await d.sleep(80); } };

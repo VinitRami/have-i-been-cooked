@@ -1,0 +1,34 @@
+<!--HEAD|Something broke · Have I Been Cooked?|Something broke on the side of the website. Please try again in a minute.-->
+<style>
+/*FIGURE*/
+.hero{padding-bottom:72px}
+@media (max-width:900px){.fig{margin-top:-12%}}
+</style>
+</head>
+<body>
+
+<!--HEADER|-->
+
+<main id="main">
+<div class="wrap hero">
+<div>
+<h1>I dropped the cookie.</h1>
+<p class="lede lv"><span data-l="s">Something broke on this side. Your device is fine. Wait a minute and try again. If it still doesn't work, <a href="mailto:ramivinit@gmail.com">write to me</a>.</span><span data-l="t">500 Internal Server Error. Your request arrived, but the server failed before it could send the page. Load it again in a minute. If the error stays, <a href="mailto:ramivinit@gmail.com">send me the address and the time</a>.</span></p>
+<div class="cta"><a class="btn pri" href="">Try again</a><a class="btn sec" href="index.html">Home page</a></div>
+<p class="meta"><span>Error 500</span><span>Server error</span><span>Cookies set by this page: 0</span></p>
+</div>
+<!--PICTURE|error-500|A chocolate chip cookie broken into three pieces, with crumbs between them.|The page, in three pieces|Error 500
+480,400|640|740,205|Crack|Something broke here.|The server failed, so there is no page to show.
+300,430|300|262,205|Pieces|Your cookies were never in here.|The checker runs in your browser. The server has none of your cookies.
+60,600|60|110,890|Crumbs|I will clean this up.|Loading the page again is safe.
+-->
+</div>
+</main>
+
+<!--FOOTER-->
+<script>
+/* the labels draw once the photograph has arrived */
+{ const fig = document.getElementById('fig'), img = fig.querySelector('img'), draw = () => requestAnimationFrame(() => fig.classList.add('drawn')); if (img.complete) draw(); else img.addEventListener('load', draw, { once: true }); }
+</script>
+
+</body></html>
