@@ -11,7 +11,7 @@ const TITLE = { 403: 'This jar stays closed.', 404: 'Only crumbs here.', 500: 'I
   /* which address gets which code */
   const is = (code, list) => { for (const at of list) { const [c, f, h] = answer(at); ok(c === code && (code === 200 || f === `/${code}.html`), `${at}: ${c} ${f}, not ${code}`); ok(h['X-Frame-Options'] === 'DENY' && h['Strict-Transport-Security'] && h['X-Content-Type-Options'] === 'nosniff', at + ' has no security headers'); } };
   is(200, ['/', ...fs.readdirSync(O, { recursive: true }).map((f) => '/' + f).filter((f) => fs.statSync(O + f).isFile() && !/^\/\d+\.html$/.test(f))]);
-  is(403, ['/403', '/403.html', '/.env', '/.env.local', '/.git/config', '/a/.git/HEAD', '/.aws/credentials', '/admin', '/admin/', '/wp-admin/setup.php', '/wp-content/x.php', '/phpmyadmin/index.php']);
+  is(403, ['/403', '/403.html', '/.env', '/.env.local', '/.git/config', '/a/.git/HEAD', '/.aws/credentials', '/admin', '/admin/', '/wp-admin/setup.php', '/wp-content/x.php', '/wp-login.php', '/xmlrpc.php', '/phpmyadmin/index.php']);
   is(404, ['/404', '/404.html', '/nothing', '/a/b/c', '/check', '/check.htm', '/img/', '/img/none.webp', '/administrators', '/about.html/x', '/.well-known/none.txt', '/api', '/api/users', '/a.b/c', '/4040']);
   for (const c of [500, 503, 504]) is(c, [`/${c}`, `/${c}.html`]);
   /* the line in README.md that closes the website: every page says 503, and the files that this page needs still come */

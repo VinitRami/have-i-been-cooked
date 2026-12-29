@@ -241,7 +241,7 @@ On Vercel, import this repository and press **Deploy**. `vercel.json` has the bu
 
 [Open a wrong address](https://cooked.vinitrami.co.in/nothing-here) to see one, or go to `/403`, `/500`, `/503` or `/504`.
 
-Vercel shows the 403 and 404 pages on every plan. Some addresses, like `/wp-admin`, it blocks before these rules are read, and then you see its own short text. It shows your own page for its server errors only on [the Enterprise plan](https://vercel.com/docs/custom-error-pages), so on other plans 500 and 504 open only at their own address. You can turn 503 on yourself. To close the website for a while, add this line to `routes` in `vercel.json`, after the lines with `continue`. The pages then answer with 503, and the styles and pictures still load:
+Vercel shows the 403 and 404 pages on every plan. It can also block an address by itself, and then you see its own short text. It shows your own page for its server errors only on [the Enterprise plan](https://vercel.com/docs/custom-error-pages), so on other plans 500 and 504 open only at their own address. You can turn 503 on yourself. To close the website for a while, add this line to `routes` in `vercel.json`, after the lines with `continue`. The pages then answer with 503, and the styles and pictures still load:
 
 ```json
 { "src": "/(?:[^.]*|.*\\.html)", "status": 503, "dest": "/503.html", "headers": { "Retry-After": "600" } },
