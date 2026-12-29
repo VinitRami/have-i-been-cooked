@@ -124,8 +124,8 @@
 | Test | Result |
 | :--- | :--- |
 | The same made-up cookies in real Chrome and in the checker | 4,985 compared, **0 different answers** |
-| Security checks on the built website | 515 of 515 |
-| 8 pages on 8 screen sizes, light and dark | 208 page loads, 0 layout or accessibility problems |
+| Security checks on the built website | 707 of 707 |
+| 13 pages on 8 screen sizes, light and dark | 288 page loads, 0 layout or accessibility problems |
 
 </div>
 
@@ -157,7 +157,7 @@
 
 ```bash
 git clone https://github.com/VinitRami/have-i-been-cooked && cd have-i-been-cooked
-python3 build.py            # src/ -> out/, 40 files
+python3 build.py            # src/ -> out/
 npm run serve               # http://127.0.0.1:8765
 ```
 
@@ -201,12 +201,13 @@ It also decodes the value on your device (percent, base64, JSON and JWT) to see 
 
 | Folder | What is in it |
 | --- | --- |
-| `src/` | The 8 pages, the checker, the styles, the fonts and the pictures |
+| `src/` | The 8 pages, the 5 error pages, the checker, the styles, the fonts and the pictures |
 | `test/` | The tests. [docs/TESTS.md](docs/TESTS.md) says what each one does |
 | `art/` | The scripts that made the cookies and the photos on this page, and the script that makes the fonts for the PDF report |
 | `docs/` | The rules, the tests and the pictures on this page |
 | `licenses/` | The licences of the work by other people |
 | `build.py` | Puts the shared header and footer into each page |
+| `vercel.json` | The settings for the host: security headers, and which address gets which error page |
 
 There is no framework and nothing to compile. My scripts are not shortened or scrambled, so you can read them. Only tldts in `src/vendor/` is in the short form its authors give out.
 
@@ -223,6 +224,28 @@ python3 build.py https://example.com/
 This adds the page address, a share picture and a content security policy to every page. The policy allows only the scripts that are in this folder.
 
 On Vercel, import this repository and press **Deploy**. `vercel.json` has the build command, the output folder and the security headers, so leave the settings as they are. Every change on `main` then goes live. After you add your own domain, deploy once more so that the pages use the new address.
+
+</details>
+
+<details>
+<summary><b>The error pages</b></summary>
+<br>
+
+| Code | Picture | When you see it |
+| --- | --- | --- |
+| 403 | A locked cookie jar | Addresses that only bots ask for, like `/.env` and `/admin`. The rules are in `vercel.json` |
+| 404 | Only crumbs | Any address that doesn't exist. If it looks like a typing mistake, the page suggests the right one |
+| 500 | A cookie in three pieces | The host failed |
+| 503 | Raw dough on a tray | The website is closed for maintenance |
+| 504 | A burnt cookie | The host took too long to answer |
+
+[Open a wrong address](https://cooked.vinitrami.co.in/nothing-here) to see one, or go to `/403`, `/500`, `/503` or `/504`.
+
+Vercel shows the 403 and 404 pages on every plan. Some addresses, like `/wp-admin`, it blocks before these rules are read, and then you see its own short text. It shows your own page for its server errors only on [the Enterprise plan](https://vercel.com/docs/custom-error-pages), so on other plans 500 and 504 open only at their own address. You can turn 503 on yourself. To close the website for a while, add this line to `routes` in `vercel.json`, after the lines with `continue`. The pages then answer with 503, and the styles and pictures still load:
+
+```json
+{ "src": "/(?:[^.]*|.*\\.html)", "status": 503, "dest": "/503.html", "headers": { "Retry-After": "600" } },
+```
 
 </details>
 

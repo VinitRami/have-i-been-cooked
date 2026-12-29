@@ -1,6 +1,6 @@
 /* Layout + accessibility audit. node audit.cjs [pages] [schemes] ; every page, 8 screens, both themes, both reading levels */
 const { chromium, devices } = require('playwright'), axe = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const PAGES = (process.argv[2] || 'index,check,index+,check+,check*,check~,guide,guide!,faq,privacy,about,contact,terms').split(',').map((p) => p + '.html'), SCH = (process.argv[3] || 'light,dark').split(',');
+const PAGES = (process.argv[2] || 'index,check,index+,check+,check*,check~,guide,guide!,faq,privacy,about,contact,terms,403,404,500,503,504').split(',').map((p) => p + '.html'), SCH = (process.argv[3] || 'light,dark').split(',');
 /* a name ending in + is the same page with the checker full of results: every kind of card at once.
    A name ending in * has names and values copied by hand, with the questions about the locks closed, open with a message, and with two of three answers.
    A name ending in ! has every question on the page open.

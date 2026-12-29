@@ -1,0 +1,58 @@
+<!--HEAD|Page not found · Have I Been Cooked?|There is no page at this address. It may be an old link or a typing mistake.-->
+<style>
+/*FIGURE*/
+.hero{padding-bottom:72px}
+@media (max-width:900px){.fig{margin-top:-12%}}
+.guess{margin-top:22px;font-size:17px}.guess a{font-weight:700}
+</style>
+</head>
+<body>
+
+<!--HEADER|-->
+
+<main id="main">
+<div class="wrap hero">
+<div>
+<h1>Only crumbs here.</h1>
+<p class="lede lv"><span data-l="s">There is no page at this address. The link may be old, or there is a small typing mistake in it. The rest of the website works.</span><span data-l="t">404 Not Found. The server answered, but there is no file at this path. Addresses here end in .html, for example /check.html.</span></p>
+<p class="guess" id="guess" hidden>Maybe you want this page: <a href="index.html">Home page</a></p>
+<div class="cta"><a class="btn pri" href="check.html">Check a cookie</a><a class="btn sec" href="index.html">Home page</a></div>
+<p class="meta"><span>Error 404</span><span>Page not found</span><span>Cookies set by this page: 0</span></p>
+</div>
+<!--PICTURE|error-404|A ring of cookie crumbs where a whole cookie should be, with one bitten piece left at the edge.|What is left of the page|Error 404
+440,470|330|262,205|Page|It should be here.|No file at this path.
+250,630|250|300,880|Crumbs|Nothing else is broken.|The other paths still answer with 200.
+795,560|745|772,205|Last bite|An old link can bring you here.|Look at the address for a typing mistake.
+-->
+</div>
+</main>
+
+<!--FOOTER-->
+
+<script>
+/* A mistyped address: suggest the page in the menu with the closest name. The address stays in your browser and is not shown on the page */
+{
+const typed = location.pathname.toLowerCase().split('/').filter(Boolean).pop()?.replace(/\.\w+$/, '').replace(/[\W_]+/g, '-') || '';
+const apart = (a, b) => { // how many letters have to change to turn a into b
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) row = row.reduce((r, up, j) => (r.push(j ? Math.min(up + 1, r[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i), r), []);
+  return row[b.length];
+};
+let best = null, least = .5;
+if (typed.length > 2 && typed.length < 40) for (const a of document.querySelectorAll('.nav a, .foot nav a:not([href*="#"])')) {
+  for (const name of [a.pathname.split('/').pop().replace('.html', ''), a.textContent.toLowerCase().replace(/ /g, '-')]) {
+    const d = name.startsWith(typed) || typed.startsWith(name) ? .1 : apart(typed, name) / Math.max(typed.length, name.length);
+    if (d < least) { least = d; best = a; }
+  }
+}
+if (best) {
+  const p = document.getElementById('guess'), link = p.querySelector('a');
+  link.href = best.href; link.textContent = best.textContent; p.hidden = false;
+}
+}
+</script><script>
+/* the labels draw once the photograph has arrived */
+{ const fig = document.getElementById('fig'), img = fig.querySelector('img'), draw = () => requestAnimationFrame(() => fig.classList.add('drawn')); if (img.complete) draw(); else img.addEventListener('load', draw, { once: true }); }
+</script>
+
+</body></html>

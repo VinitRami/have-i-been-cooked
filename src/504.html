@@ -1,0 +1,34 @@
+<!--HEAD|Took too long · Have I Been Cooked?|The website took too long to answer. Please try again.-->
+<style>
+/*FIGURE*/
+.hero{padding-bottom:72px}
+@media (max-width:900px){.fig{margin-top:-12%}}
+</style>
+</head>
+<body>
+
+<!--HEADER|-->
+
+<main id="main">
+<div class="wrap hero">
+<div>
+<h1>In the oven for too long.</h1>
+<p class="lede lv"><span data-l="s">The website took too long to answer, so the wait was stopped. Try again. Often the page opens the second time.</span><span data-l="t">504 Gateway Timeout. One server waited for another one and did not get an answer in time. Your browser is fine. Load the page again.</span></p>
+<div class="cta"><a class="btn pri" href="">Try again</a><a class="btn sec" href="index.html">Home page</a></div>
+<p class="meta"><span>Error 504</span><span>No answer in time</span><span>Cookies set by this page: 0</span></p>
+</div>
+<!--PICTURE|error-504|A burnt, almost black cookie on scorched baking paper, on a dark oven tray.|The answer, a bit late|Error 504
+330,395|300|262,205|Burnt edge|This is what waiting did.|The time limit ran out.
+620,480|720|760,205|Cookie|This one is not for eating.|There is no page in this answer.
+225,655|225|260,905|Scorched paper|Try again with a new one.|Loading the page again is safe.
+-->
+</div>
+</main>
+
+<!--FOOTER-->
+<script>
+/* the labels draw once the photograph has arrived */
+{ const fig = document.getElementById('fig'), img = fig.querySelector('img'), draw = () => requestAnimationFrame(() => fig.classList.add('drawn')); if (img.complete) draw(); else img.addEventListener('load', draw, { once: true }); }
+</script>
+
+</body></html>

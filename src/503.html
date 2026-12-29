@@ -1,0 +1,34 @@
+<!--HEAD|Back soon · Have I Been Cooked?|The website is closed for a short time. Please come back in a few minutes.-->
+<style>
+/*FIGURE*/
+.hero{padding-bottom:72px}
+@media (max-width:900px){.fig{margin-top:-12%}}
+</style>
+</head>
+<body>
+
+<!--HEADER|-->
+
+<main id="main">
+<div class="wrap hero">
+<div>
+<h1>Still in the oven.</h1>
+<p class="lede lv"><span data-l="s">The website is closed for a short time while I work on it. Please come back in a few minutes.</span><span data-l="t">503 Service Unavailable. The website is closed for maintenance, or the host is too busy to answer. This is temporary, so keep the address and load it again in a few minutes.</span></p>
+<div class="cta"><a class="btn pri" href="">Try again</a></div>
+<p class="meta"><span>Error 503</span><span>Back soon</span><span>Cookies set by this page: 0</span></p>
+</div>
+<!--PICTURE|error-503|Raw cookie dough with chocolate chips on baking paper, on a dark oven tray in warm light.|The next version|Error 503
+352,392|300|262,205|Dough|It is not ready yet.|The server can't answer right now.
+860,560|840|780,905|Baking paper|Nothing is lost.|All the files are still there.
+215,738|215|250,905|Tray|It comes out in a few minutes.|The address stays the same.
+-->
+</div>
+</main>
+
+<!--FOOTER-->
+<script>
+/* the labels draw once the photograph has arrived */
+{ const fig = document.getElementById('fig'), img = fig.querySelector('img'), draw = () => requestAnimationFrame(() => fig.classList.add('drawn')); if (img.complete) draw(); else img.addEventListener('load', draw, { once: true }); }
+</script>
+
+</body></html>
